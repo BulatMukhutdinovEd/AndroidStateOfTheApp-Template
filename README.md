@@ -7,4 +7,6 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
    Control**), paste the URL of **your fork** and click **Clone**.
 3. When new course code appears here, open your fork on GitHub and click **Sync fork**, then pull in Android Studio.
 
-- `week1/domain` — TripSplit, the money logic of a trip. Lecture 1 works here.
+- `week1/practice` — the exercises of lecture 1: a file for each topic, from `01_Basics.kt` to `10_NullSafety.kt`, with
+  one function and a numbered TODO for each exercise; run a file with the green arrow next to its `main()`.
+- `week1/domain` — TripSplit, the money logic of a trip. Lecture 2 starts here.
