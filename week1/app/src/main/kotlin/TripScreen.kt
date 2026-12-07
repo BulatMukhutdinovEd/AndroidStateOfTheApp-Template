@@ -71,15 +71,13 @@ fun TotalRow(trip: Trip) {
     }
 }
 
-// TODO(step 4): a row for a person: the name on the left;
-//  on the right "gets back ฿649.83" for a balance of 0
-//  or more, else "owes ฿1599.67".
-//  Look at: ExpenseRow().
-//  Hint: if (condition) a else b gives one of 2 values;
-//  -balance is the balance with the opposite sign.
-//  Done when: the phone shows a row for each person.
 @Composable
 fun BalanceRow(person: Person, balance: Money) {
+    Row(Modifier.padding(vertical = 8.dp)) {
+        Text(person.name, Modifier.weight(1f))
+        val text = if (balance.satang >= 0) "gets back $balance" else "owes ${-balance}"
+        Text(text)
+    }
 }
 
 @Composable
