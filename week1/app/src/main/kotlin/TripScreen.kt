@@ -31,16 +31,12 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
     }
 }
 
-// TODO(step 1): the name of the trip, large, and under it
-//  the names of the people, smaller.
-//  Look at: SectionTitle() and Payments().
-//  Hint: the large style is headlineMedium;
-//  list.joinToString { it.name } puts the names in one line.
-//  Done when: the preview shows "Krabi weekend"
-//  and "Timur Safin, Ruslan Garaev, Marat Valiev".
 @Composable
 fun TripHeader(trip: Trip) {
-    Text("TripSplit")
+    Column {
+        Text(trip.name, style = MaterialTheme.typography.headlineMedium)
+        Text(trip.people.joinToString { it.name })
+    }
 }
 
 @Composable
