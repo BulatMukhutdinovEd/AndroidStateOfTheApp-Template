@@ -48,15 +48,18 @@ fun SectionTitle(text: String) {
     )
 }
 
-// TODO(step 2): a row: the title on the left, the amount on
-//  the right; under it, smaller, the payer and the note
-//  or a dash: "Timur Safin · Som tam and grilled fish".
-//  Look at: TotalRow().
-//  Hint: the smaller style is bodySmall;
-//  expense.noteOrDash() gives the note or a dash.
-//  Done when: the preview shows the 4 expenses.
 @Composable
 fun ExpenseRow(expense: Expense) {
+    Column(Modifier.padding(vertical = 8.dp)) {
+        Row {
+            Text(expense.title, Modifier.weight(1f))
+            Text(expense.amount.toString())
+        }
+        Text(
+            "${expense.payer.name} · ${expense.noteOrDash()}",
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }
 
 @Composable
