@@ -9,4 +9,5 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
 
 - `week1/practice` — the exercises of lecture 1: a file for each topic, from `01_Basics.kt` to `10_NullSafety.kt`, with
   one function and a numbered TODO for each exercise; run a file with the green arrow next to its `main()`.
-- `week1/domain` — TripSplit, the money logic of a trip. Lecture 2 starts here.
+- `week1/app` — TripSplit on the phone: the Android app with its screen. Lecture 2 starts here.
+- `week1/domain` — the money logic of TripSplit, in plain Kotlin, with its tests; the app uses it.
