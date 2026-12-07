@@ -1,3 +1,5 @@
+package com.stateoftheapp.tripsplit
+
 data class Transfer(val from: Person, val to: Person, val amount: Money)
 
 fun settle(balances: Map<Person, Money>): List<Transfer> {

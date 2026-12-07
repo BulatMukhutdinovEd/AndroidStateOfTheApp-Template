@@ -1,3 +1,5 @@
+package com.stateoftheapp.tripsplit
+
 data class Trip(
     val name: String,
     val people: List<Person>,

@@ -1,3 +1,5 @@
+package com.stateoftheapp.tripsplit
+
 data class Person(
     val id: Int,
     val name: String,

@@ -1,3 +1,5 @@
+package com.stateoftheapp.tripsplit
+
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

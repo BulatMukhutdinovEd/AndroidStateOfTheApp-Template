@@ -1,16 +1,15 @@
-data class Money(val satang: Long) {
-    // TODO(step 1): baht — the whole baht part, a Long.
-    //  Look at: Person.initials.
-    //  Done when: MoneyFormatTest is green.
-    val baht: Long
-        get() = 0
+package com.stateoftheapp.tripsplit
 
-    // TODO(step 1): the text form, for example ฿125.50.
-    //  Satang always have 2 digits: 5 satang is ฿0.05.
-    //  A negative amount starts with a minus: -฿12.50.
-    //  Look at: Person.toString().
-    //  Done when: Main prints ฿125.50.
-    override fun toString(): String = ""
+data class Money(val satang: Long) {
+    val baht: Long
+        get() = satang / 100
+
+    override fun toString(): String {
+        val sign = if (satang < 0) "-" else ""
+        val positive = if (satang < 0) -satang else satang
+        val rest = (positive % 100).toString().padStart(2, '0')
+        return "$sign฿${positive / 100}.$rest"
+    }
 
     operator fun plus(other: Money) = Money(satang + other.satang)
     operator fun minus(other: Money) = Money(satang - other.satang)
@@ -19,7 +18,7 @@ data class Money(val satang: Long) {
     companion object {
         val ZERO = Money(0)
 
-        // TODO(step 2): read "450.50", "450" and "450.5"
+        // TODO(lecture 4): read "450.50", "450" and "450.5"
         //  as Money, with no Double. Bad text gives null.
         //  Look at: Person.parseId().
         //  Done when: MoneyParseTest is green

@@ -1,3 +1,5 @@
+package com.stateoftheapp.tripsplit
+
 fun main() {
     val trip = SampleData.trip
     println("Trip: ${trip.name}")
@@ -18,7 +20,7 @@ fun main() {
     val rules = listOf(
         SplitRule.Equal,
         SplitRule.Exact(mapOf(SampleData.timur to Money(20000), SampleData.ruslan to Money(10000))),
-        // TODO(step 3): add a Percent rule here, for example 50, 30 and 20 percent.
+        // TODO(lecture 4): add a Percent rule here, for example 50, 30 and 20 percent.
     )
     for (rule in rules) println("  ${describe(rule)}")
 

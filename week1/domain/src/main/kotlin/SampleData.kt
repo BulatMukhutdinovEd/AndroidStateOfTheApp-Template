@@ -1,3 +1,5 @@
+package com.stateoftheapp.tripsplit
+
 object SampleData {
     val timur = Person(1, "Timur Safin")
     val ruslan = Person(2, "Ruslan Garaev", phone = "081-555-0101")

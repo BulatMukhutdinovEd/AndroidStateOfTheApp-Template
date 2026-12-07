@@ -1,7 +1,11 @@
+package com.stateoftheapp.tripsplit
+
+import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
+@Ignore // Lecture 4: remove this line when you start splitEqually.
 class SplitTest {
     @Test fun tenBahtAmongThree() =
         assertEquals(listOf(Money(334), Money(333), Money(333)), splitEqually(Money(1000), 3))
