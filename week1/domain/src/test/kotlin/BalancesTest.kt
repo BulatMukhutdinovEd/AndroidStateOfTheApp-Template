@@ -6,20 +6,40 @@ import kotlin.test.assertEquals
 class BalancesTest {
     private val trip = SampleData.trip
 
-    @Test fun totalPaid() = assertEquals(Money(210000), totalPaid(trip.expenses).getValue(SampleData.timur))
-
-    @Test fun totalOwedFromShares() = assertEquals(Money(145017), totalOwed(trip.expenses).getValue(SampleData.timur))
-
-    @Test fun everyPersonHasABalance() = assertEquals(trip.people.toSet(), balances(trip.people, trip.expenses).keys)
-
-    @Test fun balanceIsPaidMinusOwed() =
-        assertEquals(Money(210000 - 145017), balances(trip.people, trip.expenses).getValue(SampleData.timur))
-
-    @Test fun personWhoPaidNothing() {
-        val dana = Person(4, "Dana Wong")
-        assertEquals(Money.ZERO, balances(trip.people + dana, trip.expenses).getValue(dana))
+    @Test
+    fun totalPaid() {
+        val paid = totalPaid(trip.expenses)
+        assertEquals(Money(210000), paid.getValue(SampleData.timur))
     }
 
-    @Test fun balancesSumToZero() =
-        assertEquals(0L, balances(trip.people, trip.expenses).values.sumOf { it.satang })
+    @Test
+    fun totalOwedFromShares() {
+        val owed = totalOwed(trip.expenses)
+        assertEquals(Money(145017), owed.getValue(SampleData.timur))
+    }
+
+    @Test
+    fun everyPersonHasABalance() {
+        val balances = balances(trip.people, trip.expenses)
+        assertEquals(trip.people.toSet(), balances.keys)
+    }
+
+    @Test
+    fun balanceIsPaidMinusOwed() {
+        val balances = balances(trip.people, trip.expenses)
+        assertEquals(Money(210000 - 145017), balances.getValue(SampleData.timur))
+    }
+
+    @Test
+    fun personWhoPaidNothing() {
+        val dana = Person(4, "Dana Wong")
+        val balances = balances(trip.people + dana, trip.expenses)
+        assertEquals(Money.ZERO, balances.getValue(dana))
+    }
+
+    @Test
+    fun balancesSumToZero() {
+        val balances = balances(trip.people, trip.expenses)
+        assertEquals(0L, balances.values.sumOf { it.satang })
+    }
 }

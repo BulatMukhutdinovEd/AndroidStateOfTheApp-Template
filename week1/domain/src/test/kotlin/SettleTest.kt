@@ -8,7 +8,8 @@ class SettleTest {
     private val ruslan = SampleData.ruslan
     private val marat = SampleData.marat
 
-    @Test fun everyBalanceEndsAtZero() {
+    @Test
+    fun everyBalanceEndsAtZero() {
         val balances = mapOf(timur to Money(60000), ruslan to Money(-30000), marat to Money(-30000))
         val left = balances.mapValues { it.value.satang }.toMutableMap()
         for (t in settle(balances)) {
@@ -18,5 +19,8 @@ class SettleTest {
         assertEquals(setOf(0L), left.values.toSet())
     }
 
-    @Test fun nothingToSettle() = assertEquals(emptyList(), settle(mapOf(timur to Money.ZERO)))
+    @Test
+    fun nothingToSettle() {
+        assertEquals(emptyList(), settle(mapOf(timur to Money.ZERO)))
+    }
 }

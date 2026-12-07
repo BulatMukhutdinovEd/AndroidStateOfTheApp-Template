@@ -34,6 +34,8 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
 // TODO(step 1): the name of the trip, large, and under it
 //  the names of the people, smaller.
 //  Look at: SectionTitle() and Payments().
+//  Hint: the large style is headlineMedium;
+//  list.joinToString { it.name } puts the names in one line.
 //  Done when: the preview shows "Krabi weekend"
 //  and "Timur Safin, Ruslan Garaev, Marat Valiev".
 @Composable
@@ -54,6 +56,8 @@ fun SectionTitle(text: String) {
 //  the right; under it, smaller, the payer and the note
 //  or a dash: "Timur Safin · Som tam and grilled fish".
 //  Look at: TotalRow().
+//  Hint: the smaller style is bodySmall;
+//  expense.noteOrDash() gives the note or a dash.
 //  Done when: the preview shows the 4 expenses.
 @Composable
 fun ExpenseRow(expense: Expense) {
@@ -72,6 +76,8 @@ fun TotalRow(trip: Trip) {
 //  on the right "gets back ฿649.83" for a balance of 0
 //  or more, else "owes ฿1599.67".
 //  Look at: ExpenseRow().
+//  Hint: if (condition) a else b gives one of 2 values;
+//  -balance is the balance with the opposite sign.
 //  Done when: the phone shows a row for each person.
 @Composable
 fun BalanceRow(person: Person, balance: Money) {
