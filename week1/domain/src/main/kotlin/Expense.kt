@@ -11,6 +11,7 @@ data class Expense(
     val shares: List<Share>,
     val note: String? = null,
     val category: Category = Category.OTHER,
+    val day: Int = 1,
 ) {
     fun noteOrDash(): String = note ?: "-"
 }
