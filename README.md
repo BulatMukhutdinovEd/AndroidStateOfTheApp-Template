@@ -9,7 +9,7 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
    lecture starts with **Lecture N › LN: Start**: your work is saved to a branch of its own, and the code of that
    lecture, with the solutions of the lectures before it, is put in place. There is no need to sync your fork.
 4. If you fall behind in class, pick **Lecture N › LN: Step M** in the same list and click Run: your work is saved
-   to a branch of its own, and the code right after step M is put in place.
+   to a branch of its own, and the code right after step M of lecture N is put in place. Each lecture numbers its steps from 1.
 
 - `week1/practice` — the exercises of lecture 1: a file for each topic, from `01_Basics.kt` to `10_NullSafety.kt`, with
   one function and a numbered TODO for each exercise; run a file with the green arrow next to its `main()`.

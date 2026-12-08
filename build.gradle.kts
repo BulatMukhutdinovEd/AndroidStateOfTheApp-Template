@@ -5,13 +5,13 @@ plugins {
 }
 
 // "LN: Step M" (the Run configurations in .run/, a folder for each lecture): if you fall behind, this saves your work
-// to a branch of its own and puts the code of step M in place, the code right after the solution of that step.
+// to a branch of its own and puts the code of step M of lecture N in place, the code right after its solution.
 // "LN: Start" does the same with the start of lecture N: its new code, with the solutions of the lectures before it.
 val courseRepo = "https://github.com/BulatMukhutdinovEd/AndroidStateOfTheApp-Template.git"
 
 tasks.register("jumpToStep") {
     group = "course"
-    description = "Saves your work to a branch, then puts the code of step N in place (-Pstep=N), or the start of lecture N (-Plecture=N)."
+    description = "Saves your work to a branch, then puts the start of lecture N in place (-Plecture=N), or step M of it (-Plecture=N -Pstep=M)."
     val step = providers.gradleProperty("step")
     val lecture = providers.gradleProperty("lecture")
     val source = providers.gradleProperty("courseRepo").orElse(courseRepo)
@@ -26,13 +26,13 @@ tasks.register("jumpToStep") {
             return out
         }
 
-        val tag = lecture.orNull?.toIntOrNull()?.let { "lecture-$it" }
-            ?: step.orNull?.toIntOrNull()?.let { "step-$it" }
-            ?: throw GradleException("Which step? Run it with -Pstep=N.")
-        // the steps and the lectures are tags of the course repository: a fork does not get them with Sync fork
+        val n = lecture.orNull?.toIntOrNull()
+            ?: throw GradleException("Which lecture? Run it with -Plecture=N.")
+        val tag = step.orNull?.toIntOrNull()?.let { "lecture-$n-step-$it" } ?: "lecture-$n"
+        // the lectures and their steps are tags of the course repository: a fork does not get them with Sync fork
         git(
             "fetch", "--quiet", "--force", source.get(),
-            "refs/tags/step-*:refs/tags/step-*", "refs/tags/lecture-*:refs/tags/lecture-*",
+            "refs/tags/lecture-*:refs/tags/lecture-*",
             check = false,
         )
         if (git("tag", "--list", tag).isEmpty()) {
