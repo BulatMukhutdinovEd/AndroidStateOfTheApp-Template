@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Jump to step 3" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="L2: Step 3" type="GradleRunConfiguration" factoryName="Gradle" folderName="Lecture 2">
     <ExternalSystemSettings>
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />

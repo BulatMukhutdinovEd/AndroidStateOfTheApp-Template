@@ -4,10 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
 }
 
-// "Jump to step N" (the Run configurations in .run/): if you fall behind, this saves your work to a branch of its
-// own and puts the code of step N in place, the code right after the solution of that step.
-// "Jump to lecture N" does the same with the start of lecture N: its new code, with the solutions of the lectures
-// before it.
+// "LN: Step M" (the Run configurations in .run/, a folder for each lecture): if you fall behind, this saves your work
+// to a branch of its own and puts the code of step M in place, the code right after the solution of that step.
+// "LN: Start" does the same with the start of lecture N: its new code, with the solutions of the lectures before it.
 val courseRepo = "https://github.com/BulatMukhutdinovEd/AndroidStateOfTheApp-Template.git"
 
 tasks.register("jumpToStep") {

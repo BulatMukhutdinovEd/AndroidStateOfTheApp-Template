@@ -1,10 +1,10 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Jump to step 1" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="L2: Step 2" type="GradleRunConfiguration" factoryName="Gradle" folderName="Lecture 2">
     <ExternalSystemSettings>
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />
       <option name="externalSystemIdString" value="GRADLE" />
-      <option name="scriptParameters" value="-Pstep=1" />
+      <option name="scriptParameters" value="-Pstep=2" />
       <option name="taskDescriptions">
         <list />
       </option>
