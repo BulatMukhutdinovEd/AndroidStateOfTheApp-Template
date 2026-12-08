@@ -15,3 +15,4 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
   one function and a numbered TODO for each exercise; run a file with the green arrow next to its `main()`.
 - `week1/app` — TripSplit on the phone: the Android app with its screen. Lecture 2 starts here.
 - `week1/domain` — the money logic of TripSplit, in plain Kotlin, with its tests; the app uses it.
+- `docs/emulator.md` — the homework of lecture 1: make the emulator Medium Phone API 36 and check that it works, step by step with pictures.
