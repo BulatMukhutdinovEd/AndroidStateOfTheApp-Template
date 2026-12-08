@@ -5,7 +5,9 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
 1. On GitHub, click **Fork** at the top of this page. You get your own copy of this repository.
 2. In Android Studio, on the Welcome screen click **Clone Repository** (or **File › New › Project from Version
    Control**), paste the URL of **your fork** and click **Clone**.
-3. When new course code appears here, open your fork on GitHub and click **Sync fork**, then pull in Android Studio.
+3. From lecture 3 on, each lecture starts with **Jump to lecture N** in the list of Run configurations at the top of
+   Android Studio: your work is saved to a branch of its own, and the code of that lecture, with the solutions of the
+   lectures before it, is put in place. There is no need to sync your fork.
 4. If you fall behind in class, pick **Jump to step N** in the list of Run configurations at the top of Android
    Studio and click Run: your work is saved to a branch of its own, and the code right after step N is put in place.
 

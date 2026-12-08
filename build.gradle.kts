@@ -6,12 +6,15 @@ plugins {
 
 // "Jump to step N" (the Run configurations in .run/): if you fall behind, this saves your work to a branch of its
 // own and puts the code of step N in place, the code right after the solution of that step.
+// "Jump to lecture N" does the same with the start of lecture N: its new code, with the solutions of the lectures
+// before it.
 val courseRepo = "https://github.com/BulatMukhutdinovEd/AndroidStateOfTheApp-Template.git"
 
 tasks.register("jumpToStep") {
     group = "course"
-    description = "Saves your work to a branch, then puts the code of step N in place (-Pstep=N)."
+    description = "Saves your work to a branch, then puts the code of step N in place (-Pstep=N), or the start of lecture N (-Plecture=N)."
     val step = providers.gradleProperty("step")
+    val lecture = providers.gradleProperty("lecture")
     val source = providers.gradleProperty("courseRepo").orElse(courseRepo)
     val dir = rootDir
     doLast {
@@ -24,12 +27,17 @@ tasks.register("jumpToStep") {
             return out
         }
 
-        val n = step.orNull?.toIntOrNull() ?: throw GradleException("Which step? Run it with -Pstep=N.")
-        val tag = "step-$n"
-        // the steps are tags of the course repository: a fork does not get them with Sync fork
-        git("fetch", "--quiet", "--force", source.get(), "refs/tags/step-*:refs/tags/step-*", check = false)
+        val tag = lecture.orNull?.toIntOrNull()?.let { "lecture-$it" }
+            ?: step.orNull?.toIntOrNull()?.let { "step-$it" }
+            ?: throw GradleException("Which step? Run it with -Pstep=N.")
+        // the steps and the lectures are tags of the course repository: a fork does not get them with Sync fork
+        git(
+            "fetch", "--quiet", "--force", source.get(),
+            "refs/tags/step-*:refs/tags/step-*", "refs/tags/lecture-*:refs/tags/lecture-*",
+            check = false,
+        )
         if (git("tag", "--list", tag).isEmpty()) {
-            throw GradleException("There is no $tag yet. Check the internet connection, or the number of the step.")
+            throw GradleException("There is no $tag yet. Check the internet connection, or the number.")
         }
 
         val branch = git("rev-parse", "--abbrev-ref", "HEAD").let { if (it == "HEAD") "main" else it }
