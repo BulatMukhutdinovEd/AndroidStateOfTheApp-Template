@@ -16,18 +16,6 @@ import androidx.compose.ui.Modifier
 
 private const val TAG = "TripApp"
 
-// TODO(step 1): put the screen in a Scaffold with a top app
-//  bar that shows "TripSplit"; give the screen the inner
-//  padding in place of safeDrawingPadding().
-//  Hint: Scaffold(
-//      topBar = { TopAppBar(title = { … }) },
-//  ) { innerPadding ->
-//      …
-//  }
-//  and Modifier.padding(innerPadding) gives the padding.
-//  Done when: the bar is at the top of the phone, and the
-//  name of the trip is under the bar.
-
 // TODO(step 5): a button "Add expense" with a plus in the
 //  slot floatingActionButton of the Scaffold; its click
 //  writes the line "Add expense" to Logcat.
@@ -43,5 +31,11 @@ private const val TAG = "TripApp"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripApp(trip: Trip) {
-    TripScreen(trip, Modifier.safeDrawingPadding())
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("TripSplit") })
+        },
+    ) { innerPadding ->
+        TripScreen(trip, Modifier.padding(innerPadding))
+    }
 }
