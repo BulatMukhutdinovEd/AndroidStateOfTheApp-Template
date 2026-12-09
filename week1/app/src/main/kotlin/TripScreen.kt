@@ -27,13 +27,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-// TODO(step 2): a LazyColumn in place of the Column, so
-//  that the list scrolls: each for becomes items(…),
-//  each other part goes into item { … }.
-//  Hint: trip.balances.toList() makes a list of pairs
-//  from the map.
-//  Done when: the list scrolls down to the payments.
-
 // TODO(step 7): a trip with no expenses yet: under
 //  Expenses, only the line "No expenses yet. Tap Add
 //  expense." in place of the days, the total, the balances
@@ -51,10 +44,9 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
     //      contentPadding = PaddingValues(bottom = …),
     //  ) adds space inside the list, after its last item.
     //  Done when: the last payment is above the button.
-    Column(modifier.padding(16.dp)) {
-        TripHeader(trip)
-
-        SectionTitle("Expenses")
+    LazyColumn(modifier.padding(16.dp)) {
+        item { TripHeader(trip) }
+        item { SectionTitle("Expenses") }
         // TODO(step 4): the expenses grouped by day: for each
         //  day a sticky DayHeader(day), then its expenses.
         //  Hint: groupBy { it.day } makes a map from each day
@@ -65,17 +57,15 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
         //  }
         //  Done when: the header of a day stays at the top while
         //  its expenses scroll under it.
-        for (expense in trip.expenses) {
+        items(trip.expenses) { expense ->
             ExpenseRow(expense)
         }
-        TotalRow(trip)
-
-        SectionTitle("Balances")
-        for ((person, balance) in trip.balances) {
+        item { TotalRow(trip) }
+        item { SectionTitle("Balances") }
+        items(trip.balances.toList()) { (person, balance) ->
             BalanceRow(person, balance)
         }
-
-        Payments(trip)
+        item { Payments(trip) }
     }
 }
 
