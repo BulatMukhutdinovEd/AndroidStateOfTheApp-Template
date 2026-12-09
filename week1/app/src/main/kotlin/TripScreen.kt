@@ -16,7 +16,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +34,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
+fun TripScreen(
+    trip: Trip,
+    onDelete: (Expense) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(
         modifier.padding(16.dp),
         contentPadding = PaddingValues(bottom = 72.dp),
@@ -43,8 +53,15 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
             val byDay = trip.expenses.groupBy { it.day }
             for ((day, expenses) in byDay) {
                 stickyHeader { DayHeader(day) }
+                // TODO(step 7): give each card a key, the id of its
+                //  expense, so that the state of a card stays with
+                //  its expense when the list changes.
+                //  Hint: the parameter key of items is a lambda that
+                //  gets an item and gives its key.
+                //  Done when: you delete an open card, and the card
+                //  under it stays closed.
                 items(expenses) { expense ->
-                    ExpenseRow(expense)
+                    ExpenseRow(expense, onDelete = { onDelete(expense) })
                 }
             }
             item { TotalRow(trip) }
@@ -95,8 +112,27 @@ fun DayHeader(day: Int) {
     )
 }
 
+// TODO(step 1): a tap on the card opens it, and then its title
+//  and its note show all their lines; a 2nd tap closes it.
+//  Hint: var expanded by remember { mutableStateOf(false) }
+//  Card(onClick = { … }, modifier = …) answers a tap;
+//  maxLines = if (expanded) Int.MAX_VALUE else 1
+//  Done when: a tap on the dinner of day 1 shows its whole
+//  text, and a 2nd tap shows 1 line again.
+
+// TODO(step 2): an open card stays open when the phone turns,
+//  and when the card scrolls away and comes back.
+//  Hint: rememberSaveable { … } works as remember does.
+//  Done when: the open dinner is still open after a turn.
+
+// TODO(step 7): an open card shows a button Delete under its
+//  row, at the end; a click on it calls onDelete.
+//  Hint: TextButton(onClick = …) { Text(…) } is a button
+//  with text only; Modifier.align(Alignment.End) puts it
+//  at the end of the card.
+//  Done when: an open card shows Delete, a closed one does not.
 @Composable
-fun ExpenseRow(expense: Expense) {
+fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
     Card(
         Modifier
             .fillMaxWidth()
@@ -182,7 +218,7 @@ fun AvatarPreview() {
 @Composable
 fun TripScreenPreview() {
     MaterialTheme {
-        TripScreen(SampleData.trip)
+        TripScreen(SampleData.trip, onDelete = {})
     }
 }
 
@@ -190,6 +226,6 @@ fun TripScreenPreview() {
 @Composable
 fun EmptyTripPreview() {
     MaterialTheme {
-        TripScreen(SampleData.empty)
+        TripScreen(SampleData.empty, onDelete = {})
     }
 }

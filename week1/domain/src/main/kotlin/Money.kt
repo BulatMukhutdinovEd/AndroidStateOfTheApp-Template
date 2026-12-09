@@ -18,11 +18,14 @@ data class Money(val satang: Long) {
     companion object {
         val ZERO = Money(0)
 
-        // TODO(lecture 4): read "450.50", "450" and "450.5"
-        //  as Money, with no Double. Bad text gives null.
-        //  Look at: Person.parseId().
-        //  Done when: MoneyParseTest is green
-        //  and Main prints ฿450.50 for "450.5".
+        // TODO(step 5): read amounts such as "450.50", "450" and
+        //  "450.5" as Money, with no Double: digits, at most 1 dot,
+        //  at most 2 digits after it. Any other text gives null.
+        //  Hint: split(".") cuts the text at each dot;
+        //  all { it.isDigit() } is true when each character is a
+        //  digit; padEnd(2, '0') adds zeros at the end.
+        //  Done when: MoneyParseTest is green, and the form takes
+        //  45.50 with no error.
         fun parse(text: String): Money? = null
     }
 }

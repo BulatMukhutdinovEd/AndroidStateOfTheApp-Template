@@ -20,7 +20,7 @@ fun main() {
     val rules = listOf(
         SplitRule.Equal,
         SplitRule.Exact(mapOf(SampleData.timur to Money(20000), SampleData.ruslan to Money(10000))),
-        // TODO(lecture 4): add a Percent rule here, for example 50, 30 and 20 percent.
+        SplitRule.Percent(mapOf(SampleData.timur to 50, SampleData.ruslan to 30, SampleData.marat to 20)),
     )
     for (rule in rules) println("  ${describe(rule)}")
 
