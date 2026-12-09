@@ -59,21 +59,18 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
     }
 }
 
-// TODO(step 6): the picture of the trip above its name:
-//  krabi.jpg from res/drawable-nodpi, as wide as the list,
-//  160 dp high, cut to fill that space, 16 dp above the name.
-//  It only decorates: the name says where the trip is.
-//  Hint: Image(
-//      painter = painterResource(R.drawable.krabi),
-//      contentDescription = …,
-//      contentScale = …,
-//      modifier = …,
-//  )
-//  Done when: the app shows the picture above the name of
-//  the trip.
 @Composable
 fun TripHeader(trip: Trip) {
     Column {
+        Image(
+            painter = painterResource(R.drawable.krabi),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
+                .height(160.dp),
+        )
         Text(trip.name, style = MaterialTheme.typography.headlineMedium)
         Text(trip.people.joinToString { it.name })
     }
