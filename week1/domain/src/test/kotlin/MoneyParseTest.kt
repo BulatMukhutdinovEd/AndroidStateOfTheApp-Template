@@ -1,11 +1,9 @@
 package com.stateoftheapp.tripsplit
 
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-@Ignore // Lecture 4: remove this line when you start Money.parse.
 class MoneyParseTest {
     @Test
     fun bahtAndSatang() {
@@ -30,5 +28,10 @@ class MoneyParseTest {
     @Test
     fun emptyText() {
         assertNull(Money.parse(""))
+    }
+
+    @Test
+    fun tooBig() {
+        assertNull(Money.parse("99999999999999999.99"))
     }
 }
