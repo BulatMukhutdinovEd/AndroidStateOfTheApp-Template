@@ -13,6 +13,7 @@ object SampleData {
         shares = listOf(Share(timur, Money(30000)), Share(ruslan, Money(30000)), Share(marat, Money(30000))),
         note = "Som tam and grilled fish",
         category = Category.FOOD,
+        id = 1,
     )
     val taxi = Expense(
         title = "Taxi to the pier",
@@ -20,6 +21,7 @@ object SampleData {
         amount = Money(45050),
         shares = listOf(Share(timur, Money(15017)), Share(ruslan, Money(15017)), Share(marat, Money(15016))),
         category = Category.TRANSPORT,
+        id = 2,
     )
     val hotel = Expense(
         title = "Hotel, one night",
@@ -28,6 +30,7 @@ object SampleData {
         shares = listOf(Share(timur, Money(100000)), Share(ruslan, Money(100000)), Share(marat, Money(100000))),
         note = "Two rooms",
         category = Category.LODGING,
+        id = 3,
     )
     val boat = Expense(
         title = "Boat trip",
@@ -35,6 +38,7 @@ object SampleData {
         amount = Money(120000),
         shares = listOf(Share(ruslan, Money(60000)), Share(marat, Money(60000))),
         category = Category.OTHER,
+        id = 4,
     )
 
     val trip = Trip("Krabi weekend", people, listOf(dinner, taxi, hotel, boat))
@@ -67,7 +71,7 @@ object SampleData {
             equal(4, "Breakfast", ruslan, 33000, category = Category.FOOD),
             equal(4, "Gifts for home", marat, 60000),
             equal(4, "Taxi to the airport", timur, 65000, category = Category.TRANSPORT),
-        ),
+        ).mapIndexed { i, expense -> expense.copy(id = i + 1) },
     )
 
     // A new trip: no expenses yet.
