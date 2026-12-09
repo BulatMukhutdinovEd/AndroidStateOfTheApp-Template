@@ -21,13 +21,7 @@ import androidx.compose.ui.Modifier
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripApp(start: Trip) {
-    // TODO(step 6): keep the trip in state, and on Save add the
-    //  new expense to it.
-    //  Hint: trip.copy(expenses = trip.expenses + expense)
-    //  is the trip with one more expense.
-    //  Done when: Save shows the new expense at the end of the
-    //  last day, and the balances change.
-    val trip = start
+    var trip by remember { mutableStateOf(start) }
     var adding by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
@@ -53,7 +47,13 @@ fun TripApp(start: Trip) {
     }
     if (adding) {
         ModalBottomSheet(onDismissRequest = { adding = false }) {
-            AddExpenseForm(trip, onSave = { adding = false })
+            AddExpenseForm(
+                trip,
+                onSave = { expense ->
+                    trip = trip.copy(expenses = trip.expenses + expense)
+                    adding = false
+                },
+            )
         }
     }
 }
