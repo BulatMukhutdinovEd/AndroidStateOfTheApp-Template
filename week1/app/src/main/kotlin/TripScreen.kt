@@ -47,18 +47,12 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
     LazyColumn(modifier.padding(16.dp)) {
         item { TripHeader(trip) }
         item { SectionTitle("Expenses") }
-        // TODO(step 4): the expenses grouped by day: for each
-        //  day a sticky DayHeader(day), then its expenses.
-        //  Hint: groupBy { it.day } makes a map from each day
-        //  to its expenses, and the form is
-        //  for ((day, expenses) in byDay) {
-        //      stickyHeader { … }
-        //      items(expenses) { … }
-        //  }
-        //  Done when: the header of a day stays at the top while
-        //  its expenses scroll under it.
-        items(trip.expenses) { expense ->
-            ExpenseRow(expense)
+        val byDay = trip.expenses.groupBy { it.day }
+        for ((day, expenses) in byDay) {
+            stickyHeader { DayHeader(day) }
+            items(expenses) { expense ->
+                ExpenseRow(expense)
+            }
         }
         item { TotalRow(trip) }
         item { SectionTitle("Balances") }
