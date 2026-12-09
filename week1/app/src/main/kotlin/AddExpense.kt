@@ -28,12 +28,7 @@ fun AddExpenseForm(
     onSave: (Expense) -> Unit,
 ) {
     var title by rememberSaveable { mutableStateOf("") }
-
-    // TODO(step 5): keep the amount in state, and show it in the
-    //  field AmountField under the title. The amount is an
-    //  error when it is not empty and money is null.
-    //  Done when: 12.345 shows the error under the field.
-    val amount = ""
+    var amount by rememberSaveable { mutableStateOf("") }
     var payerId by rememberSaveable { mutableStateOf(trip.people.first().id) }
     val payer = trip.people.first { it.id == payerId }
     val money = Money.parse(amount)?.takeIf { it.satang > 0 }
@@ -55,6 +50,11 @@ fun AddExpenseForm(
             ),
             modifier = Modifier.fillMaxWidth(),
         )
+        AmountField(
+            value = amount,
+            onValueChange = { amount = it },
+            isError = amount.isNotEmpty() && money == null,
+        )
         Text("Paid by", style = MaterialTheme.typography.labelLarge)
         PayerChips(trip.people, payer, onSelect = { payerId = it.id })
         Button(
@@ -71,24 +71,31 @@ fun AddExpenseForm(
     }
 }
 
-// TODO(step 5): a stateless field for the amount: it shows
-//  value, and a change calls onValueChange. Label Amount; the
-//  keyboard of digits with Done; the supporting text In baht,
-//  and when isError, a red field with Type an amount such as
-//  450.50 in place of In baht.
-//  Hint: keyboardOptions = KeyboardOptions(
-//      keyboardType = KeyboardType.Decimal,
-//      imeAction = ImeAction.Done,
-//  ),
-//  isError = isError,
-//  supportingText = { Text(…) },
-//  Done when: AmountFieldPreview shows the red field.
 @Composable
 fun AmountField(
     value: String,
     onValueChange: (String) -> Unit,
     isError: Boolean,
 ) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text("Amount") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Decimal,
+            imeAction = ImeAction.Done,
+        ),
+        isError = isError,
+        supportingText = {
+            if (isError) {
+                Text("Type an amount such as 450.50")
+            } else {
+                Text("In baht")
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
