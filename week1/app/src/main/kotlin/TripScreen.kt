@@ -112,14 +112,6 @@ fun DayHeader(day: Int) {
     )
 }
 
-// TODO(step 1): a tap on the card opens it, and then its title
-//  and its note show all their lines; a 2nd tap closes it.
-//  Hint: var expanded by remember { mutableStateOf(false) }
-//  Card(onClick = { … }, modifier = …) answers a tap;
-//  maxLines = if (expanded) Int.MAX_VALUE else 1
-//  Done when: a tap on the dinner of day 1 shows its whole
-//  text, and a 2nd tap shows 1 line again.
-
 // TODO(step 2): an open card stays open when the phone turns,
 //  and when the card scrolls away and comes back.
 //  Hint: rememberSaveable { … } works as remember does.
@@ -133,8 +125,11 @@ fun DayHeader(day: Int) {
 //  Done when: an open card shows Delete, a closed one does not.
 @Composable
 fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val lines = if (expanded) Int.MAX_VALUE else 1
     Card(
-        Modifier
+        onClick = { expanded = !expanded },
+        modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
     ) {
@@ -150,13 +145,13 @@ fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
             ) {
                 Text(
                     expense.title,
-                    maxLines = 1,
+                    maxLines = lines,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     expense.noteOrDash(),
                     style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
+                    maxLines = lines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
