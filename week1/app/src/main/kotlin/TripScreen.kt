@@ -27,14 +27,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-// TODO(step 7): a trip with no expenses yet: under
-//  Expenses, only the line "No expenses yet. Tap Add
-//  expense." in place of the days, the total, the balances
-//  and the payments.
-//  Hint: if (…) { … } else { … } works inside the braces
-//  of LazyColumn, as for does.
-//  Done when: EmptyTripPreview shows the line under
-//  Expenses and nothing below it.
 @Composable
 fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
     LazyColumn(
@@ -43,19 +35,25 @@ fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
     ) {
         item { TripHeader(trip) }
         item { SectionTitle("Expenses") }
-        val byDay = trip.expenses.groupBy { it.day }
-        for ((day, expenses) in byDay) {
-            stickyHeader { DayHeader(day) }
-            items(expenses) { expense ->
-                ExpenseRow(expense)
+        if (trip.expenses.isEmpty()) {
+            item {
+                Text("No expenses yet. Tap Add expense.")
             }
+        } else {
+            val byDay = trip.expenses.groupBy { it.day }
+            for ((day, expenses) in byDay) {
+                stickyHeader { DayHeader(day) }
+                items(expenses) { expense ->
+                    ExpenseRow(expense)
+                }
+            }
+            item { TotalRow(trip) }
+            item { SectionTitle("Balances") }
+            items(trip.balances.toList()) { (person, balance) ->
+                BalanceRow(person, balance)
+            }
+            item { Payments(trip) }
         }
-        item { TotalRow(trip) }
-        item { SectionTitle("Balances") }
-        items(trip.balances.toList()) { (person, balance) ->
-            BalanceRow(person, balance)
-        }
-        item { Payments(trip) }
     }
 }
 
@@ -97,15 +95,6 @@ fun DayHeader(day: Int) {
     )
 }
 
-// TODO(step 7): a long title or note stays on 1 line, cut
-//  with … at its end, so that each card keeps its height.
-//  Hint: Text(
-//      …,
-//      maxLines = …,
-//      overflow = TextOverflow.Ellipsis,
-//  )
-//  Done when: on the phone, the dinner of day 1 shows its
-//  title and its note on 1 line each.
 @Composable
 fun ExpenseRow(expense: Expense) {
     Card(
@@ -123,10 +112,16 @@ fun ExpenseRow(expense: Expense) {
                     .weight(1f)
                     .padding(start = 12.dp),
             ) {
-                Text(expense.title)
+                Text(
+                    expense.title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     expense.noteOrDash(),
                     style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(expense.amount.toString())
