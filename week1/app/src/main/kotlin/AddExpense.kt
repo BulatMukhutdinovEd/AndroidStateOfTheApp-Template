@@ -27,18 +27,7 @@ fun AddExpenseForm(
     trip: Trip,
     onSave: (Expense) -> Unit,
 ) {
-    // TODO(step 4): keep the title in state, and show it in an
-    //  OutlinedTextField under New expense, with the label Title,
-    //  on 1 line, with the button Next on the keyboard.
-    //  Hint: OutlinedTextField(
-    //      value = …,
-    //      onValueChange = { … },
-    //      label = { Text(…) },
-    //      singleLine = true,
-    //      keyboardOptions = KeyboardOptions(imeAction = …),
-    //  )
-    //  Done when: you type Coffee in the field, and it shows.
-    val title = ""
+    var title by rememberSaveable { mutableStateOf("") }
 
     // TODO(step 5): keep the amount in state, and show it in the
     //  field AmountField under the title. The amount is an
@@ -56,6 +45,16 @@ fun AddExpenseForm(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("New expense", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it },
+            label = { Text("Title") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Next,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
         Text("Paid by", style = MaterialTheme.typography.labelLarge)
         PayerChips(trip.people, payer, onSelect = { payerId = it.id })
         Button(
