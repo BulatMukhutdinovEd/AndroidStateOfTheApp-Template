@@ -52,14 +52,7 @@ fun TripScreen(
             val byDay = trip.expenses.groupBy { it.day }
             for ((day, expenses) in byDay) {
                 stickyHeader { DayHeader(day) }
-                // TODO(step 7): give each card a key, the id of its
-                //  expense, so that the state of a card stays with
-                //  its expense when the list changes.
-                //  Hint: the parameter key of items is a lambda that
-                //  gets an item and gives its key.
-                //  Done when: you delete an open card, and the card
-                //  under it stays closed.
-                items(expenses) { expense ->
+                items(expenses, key = { it.id }) { expense ->
                     ExpenseRow(expense, onDelete = { onDelete(expense) })
                 }
             }
@@ -111,12 +104,6 @@ fun DayHeader(day: Int) {
     )
 }
 
-// TODO(step 7): an open card shows a button Delete under its
-//  row, at the end; a click on it calls onDelete.
-//  Hint: TextButton(onClick = …) { Text(…) } is a button
-//  with text only; Modifier.align(Alignment.End) puts it
-//  at the end of the card.
-//  Done when: an open card shows Delete, a closed one does not.
 @Composable
 fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -150,6 +137,14 @@ fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
                 )
             }
             Text(expense.amount.toString())
+        }
+        if (expanded) {
+            TextButton(
+                onClick = onDelete,
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text("Delete")
+            }
         }
     }
 }
