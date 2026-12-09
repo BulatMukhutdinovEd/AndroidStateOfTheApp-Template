@@ -110,16 +110,6 @@ fun DayHeader(day: Int) {
     )
 }
 
-// TODO(step 3): the expense on a Card that fills the width:
-//  the Avatar of the payer on the left, the title and under
-//  it the note or a dash, the amount on the right, all of
-//  them centred in the height of the card.
-//  Hint: Card(modifier) { … } shows its content on a card;
-//  Row(verticalAlignment = Alignment.CenterVertically)
-//  centres its children in its height.
-//  Done when: each expense is a card with the initials of
-//  its payer.
-
 // TODO(step 7): a long title or note stays on 1 line, cut
 //  with … at its end, so that each card keeps its height.
 //  Hint: Text(
@@ -131,27 +121,43 @@ fun DayHeader(day: Int) {
 //  title and its note on 1 line each.
 @Composable
 fun ExpenseRow(expense: Expense) {
-    Column(Modifier.padding(vertical = 8.dp)) {
-        Row {
-            Text(expense.title, Modifier.weight(1f))
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+    ) {
+        Row(
+            Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Avatar(expense.payer)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(start = 12.dp),
+            ) {
+                Text(expense.title)
+                Text(
+                    expense.noteOrDash(),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Text(expense.amount.toString())
         }
-        Text(
-            "${expense.payer.name} · ${expense.noteOrDash()}",
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 }
 
-// TODO(step 3): the initials of the person in the middle of
-//  a circle of 40 dp, in the colour primaryContainer.
-//  Hint: Box(modifier, contentAlignment = Alignment.Center)
-//  puts its content in the middle; clip(CircleShape) cuts
-//  a circle. Look at: DayHeader, a chain of modifiers.
-//  Done when: AvatarPreview shows TS in a circle.
 @Composable
 fun Avatar(person: Person) {
-    Text(person.initials)
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(person.initials)
+    }
 }
 
 @Composable
