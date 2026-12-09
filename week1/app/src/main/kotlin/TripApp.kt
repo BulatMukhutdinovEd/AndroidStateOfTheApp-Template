@@ -1,6 +1,5 @@
 package com.stateoftheapp.tripsplit
 
-import android.util.Log
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -19,8 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
-private const val TAG = "TripApp"
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripApp(start: Trip) {
@@ -31,24 +28,14 @@ fun TripApp(start: Trip) {
     //  Done when: Save shows the new expense at the end of the
     //  last day, and the balances change.
     val trip = start
-
-    // TODO(step 3): a click on Add expense opens a modal bottom
-    //  sheet with AddExpenseForm; a tap outside the sheet closes
-    //  it, and so does Save (it works from step 6 on).
-    //  Hint: var adding by rememberSaveable { … }
-    //  if (adding) {
-    //      ModalBottomSheet(onDismissRequest = { … }) {
-    //          AddExpenseForm(trip, onSave = { … })
-    //      }
-    //  }
-    //  Done when: Add expense shows the form New expense.
+    var adding by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("TripSplit") })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { Log.d(TAG, "Add expense") },
+                onClick = { adding = true },
                 icon = {
                     Icon(Icons.Filled.Add, contentDescription = null)
                 },
@@ -63,5 +50,10 @@ fun TripApp(start: Trip) {
             onDelete = {},
             modifier = Modifier.padding(innerPadding),
         )
+    }
+    if (adding) {
+        ModalBottomSheet(onDismissRequest = { adding = false }) {
+            AddExpenseForm(trip, onSave = { adding = false })
+        }
     }
 }
