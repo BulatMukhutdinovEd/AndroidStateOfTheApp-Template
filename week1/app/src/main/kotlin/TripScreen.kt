@@ -37,14 +37,10 @@ import androidx.compose.ui.unit.dp
 //  Expenses and nothing below it.
 @Composable
 fun TripScreen(trip: Trip, modifier: Modifier = Modifier) {
-    // TODO(step 5): leave room under the end of the list, so
-    //  that the button does not cover the last line.
-    //  Hint: LazyColumn(
-    //      …,
-    //      contentPadding = PaddingValues(bottom = …),
-    //  ) adds space inside the list, after its last item.
-    //  Done when: the last payment is above the button.
-    LazyColumn(modifier.padding(16.dp)) {
+    LazyColumn(
+        modifier.padding(16.dp),
+        contentPadding = PaddingValues(bottom = 72.dp),
+    ) {
         item { TripHeader(trip) }
         item { SectionTitle("Expenses") }
         val byDay = trip.expenses.groupBy { it.day }
