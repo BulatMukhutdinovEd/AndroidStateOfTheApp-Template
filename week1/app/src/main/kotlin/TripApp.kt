@@ -39,9 +39,9 @@ fun TripApp(start: Trip) {
     ) { innerPadding ->
         TripScreen(
             trip,
-            // TODO(step 7): remove the expense from the trip.
-            //  Hint: trip.expenses - expense is the list without it.
-            onDelete = {},
+            onDelete = { expense ->
+                trip = trip.copy(expenses = trip.expenses - expense)
+            },
             modifier = Modifier.padding(innerPadding),
         )
     }
