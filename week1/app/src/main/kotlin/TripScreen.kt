@@ -20,7 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -112,11 +111,6 @@ fun DayHeader(day: Int) {
     )
 }
 
-// TODO(step 2): an open card stays open when the phone turns,
-//  and when the card scrolls away and comes back.
-//  Hint: rememberSaveable { … } works as remember does.
-//  Done when: the open dinner is still open after a turn.
-
 // TODO(step 7): an open card shows a button Delete under its
 //  row, at the end; a click on it calls onDelete.
 //  Hint: TextButton(onClick = …) { Text(…) } is a button
@@ -125,7 +119,7 @@ fun DayHeader(day: Int) {
 //  Done when: an open card shows Delete, a closed one does not.
 @Composable
 fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val lines = if (expanded) Int.MAX_VALUE else 1
     Card(
         onClick = { expanded = !expanded },
