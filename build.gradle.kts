@@ -7,7 +7,14 @@ plugins {
 // "LN: Step M" (the Run configurations in .run/, a folder for each lecture): if you fall behind, this saves your work
 // to a branch of its own and puts the code of step M of lecture N in place, the code right after its solution.
 // "LN: Start" does the same with the start of lecture N: its new code, with the solutions of the lectures before it.
+// Your own theme from Material Theme Builder (lecture 5) stays: where the step has these files, yours are kept.
 val courseRepo = "https://github.com/BulatMukhutdinovEd/AndroidStateOfTheApp-Template.git"
+val yourOwnFiles = listOf(
+    "week1/app/src/main/kotlin/Color.kt",
+    "week1/app/src/main/kotlin/Theme.kt",
+    "week1/app/src/main/kotlin/Type.kt",
+    "week1/app/src/main/res/values/font_certs.xml",
+)
 
 tasks.register("jumpToStep") {
     group = "course"
@@ -16,6 +23,7 @@ tasks.register("jumpToStep") {
     val lecture = providers.gradleProperty("lecture")
     val source = providers.gradleProperty("courseRepo").orElse(courseRepo)
     val dir = rootDir
+    val keep = yourOwnFiles
     doLast {
         fun git(vararg args: String, check: Boolean = true): String {
             val process = ProcessBuilder(listOf("git") + args).directory(dir).redirectErrorStream(true).start()
@@ -39,6 +47,10 @@ tasks.register("jumpToStep") {
             throw GradleException("There is no $tag yet. Check the internet connection, or the number.")
         }
 
+        // your theme: the files you have and the step has too
+        val kept = keep.filter { dir.resolve(it).isFile && git("cat-file", "-e", "$tag:$it", check = false).isEmpty() }
+            .associateWith { dir.resolve(it).readBytes() }
+
         val branch = git("rev-parse", "--abbrev-ref", "HEAD").let { if (it == "HEAD") "main" else it }
         var saved = ""
         if (git("status", "--porcelain").isNotEmpty()) {
@@ -58,7 +70,12 @@ tasks.register("jumpToStep") {
         // the files of the step; your branch and its history stay as they are
         git("restore", "--source=$tag", "--staged", "--worktree", "--", ".")
         git("reset", "--quiet")
+        kept.forEach { (path, bytes) -> dir.resolve(path).writeBytes(bytes) }
         println("Done: the code of $tag is in place.")
+        if (kept.isNotEmpty()) {
+            println("Your own files stay: ${kept.keys.joinToString { it.substringAfterLast('/') }}.")
+            println("To take the ones of the course, delete them and jump again.")
+        }
         if (saved.isNotEmpty()) println("Your work before the jump is in the branch $saved.")
         println("If Android Studio shows Sync Now, click it.")
     }

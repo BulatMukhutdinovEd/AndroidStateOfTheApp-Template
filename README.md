@@ -16,3 +16,4 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
 - `week1/app` — TripSplit on the phone: the Android app with its screen. Lecture 2 starts here.
 - `week1/domain` — the money logic of TripSplit, in plain Kotlin, with its tests; the app uses it.
 - `docs/emulator.md` — the homework of lecture 1: make the emulator Medium Phone API 36 and check that it works, step by step with pictures.
+- `docs/theme-builder.md` — lecture 5: make your own colors and fonts in Material Theme Builder and put them into the app, step by step with pictures.
