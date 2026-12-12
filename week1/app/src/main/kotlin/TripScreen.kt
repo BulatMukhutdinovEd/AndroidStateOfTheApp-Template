@@ -117,23 +117,29 @@ fun DayHeader(day: Int, count: Int) {
     )
 }
 
-// TODO(step 7): tell TalkBack what a tap on the card does
-//  (show details or hide details) and whether the card is open or closed.
-//  Hint: Modifier.semantics { onClick(label = …, action = null) } and stateDescription = …
-//  The texts: R.string.action_show, R.string.action_hide,
-//  R.string.state_open, R.string.state_closed.
-//  stringResource does not work inside the braces of semantics: keep each text in a val above them.
-//  Done when: TalkBack says "Closed" and "double tap to show details" on a card.
-
 @Composable
 fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val lines = if (expanded) Int.MAX_VALUE else 1
+    val label = if (expanded) {
+        stringResource(R.string.action_hide)
+    } else {
+        stringResource(R.string.action_show)
+    }
+    val state = if (expanded) {
+        stringResource(R.string.state_open)
+    } else {
+        stringResource(R.string.state_closed)
+    }
     Card(
         onClick = { expanded = !expanded },
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp)
+            .semantics {
+                onClick(label = label, action = null)
+                stateDescription = state
+            },
     ) {
         Row(
             Modifier.padding(12.dp),
