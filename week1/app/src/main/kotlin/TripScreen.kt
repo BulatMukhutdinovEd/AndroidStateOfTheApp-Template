@@ -170,13 +170,6 @@ fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
     }
 }
 
-// TODO(step 6): TalkBack reads the initials, such as "T S".
-//  Let it say "Paid by Timur Safin" for the avatar.
-//  Hint: Modifier.clearAndSetSemantics { contentDescription = … }
-//  and the text R.string.paid_by_person of strings.xml.
-//  stringResource does not work inside these braces: keep its text in a val above them.
-//  Done when: TalkBack starts a card with "Paid by".
-
 // TODO(step 8): with the largest font size of the phone, the initials do not fit into the circle.
 //  Let the circle grow with its text, and keep it round.
 //  Hint: a size in sp grows with the font size of the phone.
@@ -185,11 +178,13 @@ fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
 
 @Composable
 fun Avatar(person: Person) {
+    val description = stringResource(R.string.paid_by_person, person.name)
     Box(
         Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clearAndSetSemantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Text(person.initials)
