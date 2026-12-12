@@ -61,7 +61,7 @@ fun TripScreen(
         } else {
             val byDay = trip.expenses.groupBy { it.day }
             for ((day, expenses) in byDay) {
-                stickyHeader { DayHeader(day) }
+                stickyHeader { DayHeader(day, expenses.size) }
                 items(expenses, key = { it.id }) { expense ->
                     ExpenseRow(expense, onDelete = { onDelete(expense) })
                 }
@@ -107,17 +107,10 @@ fun SectionTitle(text: String) {
     )
 }
 
-// TODO(step 4): show the number of expenses of the day in its header:
-//  "Day 1 · 4 expenses", "Day 4 · 1 expense".
-//  Give DayHeader a 2nd parameter count,
-//  and give it the number of expenses of the day in TripScreen.
-//  Hint: pluralStringResource(R.plurals.…, count, …)
-//  Done when: after you delete 2 of the 3 expenses of day 4, its header says 1 expense.
-
 @Composable
-fun DayHeader(day: Int) {
+fun DayHeader(day: Int, count: Int) {
     Text(
-        stringResource(R.string.day, day),
+        pluralStringResource(R.plurals.day_header, count, day, count),
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier
             .fillMaxWidth()
