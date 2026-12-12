@@ -176,18 +176,13 @@ fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
     }
 }
 
-// TODO(step 8): with the largest font size of the phone, the initials do not fit into the circle.
-//  Let the circle grow with its text, and keep it round.
-//  Hint: a size in sp grows with the font size of the phone.
-//  with(LocalDensity.current) { ….sp.toDp() } gives it in dp.
-//  Done when: at the largest font size, the initials of Marat Valiev, MV, are whole.
-
 @Composable
 fun Avatar(person: Person) {
     val description = stringResource(R.string.paid_by_person, person.name)
+    val size = with(LocalDensity.current) { 40.sp.toDp() }
     Box(
         Modifier
-            .size(40.dp)
+            .size(size)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .clearAndSetSemantics { contentDescription = description },
