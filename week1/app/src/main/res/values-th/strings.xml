@@ -1,0 +1,28 @@
+<resources>
+    <string name="add_expense">เพิ่มค่าใช้จ่าย</string>
+    <string name="expenses">ค่าใช้จ่าย</string>
+    <string name="no_expenses">ยังไม่มีค่าใช้จ่าย แตะ เพิ่มค่าใช้จ่าย</string>
+    <string name="balances">สรุปยอด</string>
+    <string name="payments">การโอนเงิน</string>
+    <string name="day">วันที่ %1$d</string>
+    <plurals name="day_header">
+        <item quantity="other">วันที่ %1$d · %2$d รายการ</item>
+    </plurals>
+    <string name="delete">ลบ</string>
+    <string name="total">รวม</string>
+    <string name="gets_back">ได้คืน %1$s</string>
+    <string name="owes">ค้างจ่าย %1$s</string>
+    <string name="pays">%1$s โอนให้ %2$s %3$s</string>
+    <string name="new_expense">ค่าใช้จ่ายใหม่</string>
+    <string name="title">รายการ</string>
+    <string name="amount">จำนวนเงิน</string>
+    <string name="in_baht">หน่วยเป็นบาท</string>
+    <string name="amount_error">พิมพ์จำนวนเงิน เช่น 450.50</string>
+    <string name="paid_by">จ่ายโดย</string>
+    <string name="save">บันทึก</string>
+    <string name="paid_by_person">จ่ายโดย %1$s</string>
+    <string name="state_open">เปิดอยู่</string>
+    <string name="state_closed">ปิดอยู่</string>
+    <string name="action_show">ดูรายละเอียด</string>
+    <string name="action_hide">ซ่อนรายละเอียด</string>
+</resources>
