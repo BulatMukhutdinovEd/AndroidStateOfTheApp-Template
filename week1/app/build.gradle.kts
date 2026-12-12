@@ -18,6 +18,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    androidResources {
+        // The list of languages for the per-app language of Settings.
+        generateLocaleConfig = true
+    }
 }
 
 kotlin {
@@ -32,6 +37,8 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
+    // The fonts of Google Fonts, for the Type.kt of Material Theme Builder.
+    implementation(libs.androidx.compose.ui.text.google.fonts)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

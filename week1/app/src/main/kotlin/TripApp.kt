@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +26,7 @@ fun TripApp(start: Trip) {
     var adding by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("TripSplit") })
+            TopAppBar(title = { Text(stringResource(R.string.app_name)) })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -33,7 +34,7 @@ fun TripApp(start: Trip) {
                 icon = {
                     Icon(Icons.Filled.Add, contentDescription = null)
                 },
-                text = { Text("Add expense") },
+                text = { Text(stringResource(R.string.add_expense)) },
             )
         },
     ) { innerPadding ->

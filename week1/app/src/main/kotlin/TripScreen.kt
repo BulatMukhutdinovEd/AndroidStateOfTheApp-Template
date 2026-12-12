@@ -26,11 +26,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// TODO(step 2): take each text that this file still writes in
+//  the code from strings.xml, the day header with its number too.
+//  Look at: BalanceRow.
+//  Hint: the mark %1$d of R.string.day takes the Int day as it is, with no toString().
+//  Done when: the app shows the same texts as before.
 
 @Composable
 fun TripScreen(
@@ -83,6 +99,11 @@ fun TripHeader(trip: Trip) {
     }
 }
 
+// TODO(step 5): mark this title and the day header below as headings,
+//  so that TalkBack can jump from one to the next.
+//  Hint: Modifier.semantics { … }; heading() inside its braces marks a heading.
+//  Done when: TalkBack says "Heading" after Expenses and after each day header.
+
 @Composable
 fun SectionTitle(text: String) {
     Text(
@@ -91,6 +112,13 @@ fun SectionTitle(text: String) {
         modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
     )
 }
+
+// TODO(step 4): show the number of expenses of the day in its header:
+//  "Day 1 · 4 expenses", "Day 4 · 1 expense".
+//  Give DayHeader a 2nd parameter count,
+//  and give it the number of expenses of the day in TripScreen.
+//  Hint: pluralStringResource(R.plurals.…, count, …)
+//  Done when: after you delete 2 of the 3 expenses of day 4, its header says 1 expense.
 
 @Composable
 fun DayHeader(day: Int) {
@@ -103,6 +131,14 @@ fun DayHeader(day: Int) {
             .padding(vertical = 8.dp),
     )
 }
+
+// TODO(step 7): tell TalkBack what a tap on the card does
+//  (show details or hide details) and whether the card is open or closed.
+//  Hint: Modifier.semantics { onClick(label = …, action = null) } and stateDescription = …
+//  The texts: R.string.action_show, R.string.action_hide,
+//  R.string.state_open, R.string.state_closed.
+//  stringResource does not work inside the braces of semantics: keep each text in a val above them.
+//  Done when: TalkBack says "Closed" and "double tap to show details" on a card.
 
 @Composable
 fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
@@ -149,6 +185,19 @@ fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
     }
 }
 
+// TODO(step 6): TalkBack reads the initials, such as "T S".
+//  Let it say "Paid by Timur Safin" for the avatar.
+//  Hint: Modifier.clearAndSetSemantics { contentDescription = … }
+//  and the text R.string.paid_by_person of strings.xml.
+//  stringResource does not work inside these braces: keep its text in a val above them.
+//  Done when: TalkBack starts a card with "Paid by".
+
+// TODO(step 8): with the largest font size of the phone, the initials do not fit into the circle.
+//  Let the circle grow with its text, and keep it round.
+//  Hint: a size in sp grows with the font size of the phone.
+//  with(LocalDensity.current) { ….sp.toDp() } gives it in dp.
+//  Done when: at the largest font size, the initials of Marat Valiev, MV, are whole.
+
 @Composable
 fun Avatar(person: Person) {
     Box(
@@ -175,7 +224,11 @@ fun TotalRow(trip: Trip) {
 fun BalanceRow(person: Person, balance: Money) {
     Row(Modifier.padding(vertical = 8.dp)) {
         Text(person.name, Modifier.weight(1f))
-        val text = if (balance.satang >= 0) "gets back $balance" else "owes ${-balance}"
+        val text = if (balance.satang >= 0) {
+            stringResource(R.string.gets_back, balance.toString())
+        } else {
+            stringResource(R.string.owes, (-balance).toString())
+        }
         Text(text)
     }
 }
@@ -183,9 +236,11 @@ fun BalanceRow(person: Person, balance: Money) {
 @Composable
 fun Payments(trip: Trip) {
     Column {
-        SectionTitle("Payments")
+        SectionTitle(stringResource(R.string.payments))
         for (payment in settle(trip.balances)) {
-            Text("${payment.from.name} pays ${payment.to.name} ${payment.amount}")
+            val from = payment.from.name
+            val to = payment.to.name
+            Text(stringResource(R.string.pays, from, to, payment.amount.toString()))
         }
     }
 }

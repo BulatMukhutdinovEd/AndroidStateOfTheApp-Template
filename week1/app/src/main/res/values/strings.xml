@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name" translatable="false">TripSplit</string>
+    <string name="add_expense">Add expense</string>
+    <string name="expenses">Expenses</string>
+    <string name="no_expenses">No expenses yet. Tap Add expense.</string>
+    <string name="balances">Balances</string>
+    <string name="payments">Payments</string>
+    <string name="day">Day %1$d</string>
+    <plurals name="day_header">
+        <item quantity="one">Day %1$d · %2$d expense</item>
+        <item quantity="other">Day %1$d · %2$d expenses</item>
+    </plurals>
+    <string name="delete">Delete</string>
+    <string name="total">Total</string>
+    <string name="gets_back">gets back %1$s</string>
+    <string name="owes">owes %1$s</string>
+    <string name="pays">%1$s pays %2$s %3$s</string>
+    <string name="new_expense">New expense</string>
+    <string name="title">Title</string>
+    <string name="amount">Amount</string>
+    <string name="in_baht">In baht</string>
+    <string name="amount_error">Type an amount such as 450.50</string>
+    <string name="paid_by">Paid by</string>
+    <string name="save">Save</string>
+    <string name="paid_by_person">Paid by %1$s</string>
+    <string name="state_open">Open</string>
+    <string name="state_closed">Closed</string>
+    <string name="action_show">show details</string>
+    <string name="action_hide">hide details</string>
+</resources>

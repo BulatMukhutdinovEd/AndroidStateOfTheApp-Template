@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,11 +40,11 @@ fun AddExpenseForm(
             .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("New expense", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.new_expense), style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(
             value = title,
             onValueChange = { title = it },
-            label = { Text("Title") },
+            label = { Text(stringResource(R.string.title)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Next,
@@ -55,7 +56,7 @@ fun AddExpenseForm(
             onValueChange = { amount = it },
             isError = amount.isNotEmpty() && money == null,
         )
-        Text("Paid by", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.paid_by), style = MaterialTheme.typography.labelLarge)
         PayerChips(trip.people, payer, onSelect = { payerId = it.id })
         Button(
             onClick = {
@@ -66,7 +67,7 @@ fun AddExpenseForm(
             enabled = title.isNotBlank() && money != null,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Save")
+            Text(stringResource(R.string.save))
         }
     }
 }
@@ -80,7 +81,7 @@ fun AmountField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text("Amount") },
+        label = { Text(stringResource(R.string.amount)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Decimal,
@@ -89,9 +90,9 @@ fun AmountField(
         isError = isError,
         supportingText = {
             if (isError) {
-                Text("Type an amount such as 450.50")
+                Text(stringResource(R.string.amount_error))
             } else {
-                Text("In baht")
+                Text(stringResource(R.string.in_baht))
             }
         },
         modifier = Modifier.fillMaxWidth(),
