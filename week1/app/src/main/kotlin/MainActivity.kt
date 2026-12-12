@@ -15,6 +15,11 @@ class MainActivity : ComponentActivity() {
         Log.d(TAG, "onCreate called")
         enableEdgeToEdge()
         setContent {
+            // TODO(step 1): put the theme that you made in Material Theme Builder into the app,
+            //  and call its AppTheme here in place of MaterialTheme, with dynamic color off.
+            //  Hint: the steps are in docs/theme-builder.md.
+            //  Done when: the app shows your colors and fonts,
+            //  and dark colors when the phone is in dark theme.
             MaterialTheme {
                 TripApp(SampleData.week)
             }
