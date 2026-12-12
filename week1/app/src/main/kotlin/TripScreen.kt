@@ -42,12 +42,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// TODO(step 2): take each text that this file still writes in
-//  the code from strings.xml, the day header with its number too.
-//  Look at: BalanceRow.
-//  Hint: the mark %1$d of R.string.day takes the Int day as it is, with no toString().
-//  Done when: the app shows the same texts as before.
-
 @Composable
 fun TripScreen(
     trip: Trip,
@@ -59,10 +53,10 @@ fun TripScreen(
         contentPadding = PaddingValues(bottom = 72.dp),
     ) {
         item { TripHeader(trip) }
-        item { SectionTitle("Expenses") }
+        item { SectionTitle(stringResource(R.string.expenses)) }
         if (trip.expenses.isEmpty()) {
             item {
-                Text("No expenses yet. Tap Add expense.")
+                Text(stringResource(R.string.no_expenses))
             }
         } else {
             val byDay = trip.expenses.groupBy { it.day }
@@ -73,7 +67,7 @@ fun TripScreen(
                 }
             }
             item { TotalRow(trip) }
-            item { SectionTitle("Balances") }
+            item { SectionTitle(stringResource(R.string.balances)) }
             items(trip.balances.toList()) { (person, balance) ->
                 BalanceRow(person, balance)
             }
@@ -123,7 +117,7 @@ fun SectionTitle(text: String) {
 @Composable
 fun DayHeader(day: Int) {
     Text(
-        "Day $day",
+        stringResource(R.string.day, day),
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier
             .fillMaxWidth()
@@ -179,7 +173,7 @@ fun ExpenseRow(expense: Expense, onDelete: () -> Unit) {
                 onClick = onDelete,
                 modifier = Modifier.align(Alignment.End),
             ) {
-                Text("Delete")
+                Text(stringResource(R.string.delete))
             }
         }
     }
@@ -215,7 +209,7 @@ fun Avatar(person: Person) {
 fun TotalRow(trip: Trip) {
     val total = Money(trip.expenses.sumOf { it.amount.satang })
     Row(Modifier.padding(vertical = 8.dp)) {
-        Text("Total", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.total), Modifier.weight(1f), fontWeight = FontWeight.Bold)
         Text(total.toString(), fontWeight = FontWeight.Bold)
     }
 }
