@@ -93,17 +93,14 @@ fun TripHeader(trip: Trip) {
     }
 }
 
-// TODO(step 5): mark this title and the day header below as headings,
-//  so that TalkBack can jump from one to the next.
-//  Hint: Modifier.semantics { … }; heading() inside its braces marks a heading.
-//  Done when: TalkBack says "Heading" after Expenses and after each day header.
-
 @Composable
 fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
+        modifier = Modifier
+            .padding(top = 24.dp, bottom = 8.dp)
+            .semantics { heading() },
     )
 }
 
@@ -115,7 +112,8 @@ fun DayHeader(day: Int, count: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(vertical = 8.dp),
+            .padding(vertical = 8.dp)
+            .semantics { heading() },
     )
 }
 
