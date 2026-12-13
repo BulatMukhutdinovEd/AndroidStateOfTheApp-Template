@@ -1,0 +1,22 @@
+<resources>
+    <string name="search_label">Title or author</string>
+    <string name="clear">Clear</string>
+    <string name="try_title">Try</string>
+    <string name="books">Books</string>
+    <plurals name="books_found">
+        <item quantity="one">%1$d found</item>
+        <item quantity="other">%1$d found</item>
+    </plurals>
+    <string name="add_to_shelf">Add %1$s to shelf</string>
+    <string name="on_your_shelf">%1$s: on your shelf</string>
+    <string name="searching">Searching</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="nothing_found_text">No book matches “%1$s”. Check the spelling, or search by a title or an author.</string>
+    <string name="clear_search">Clear search</string>
+    <string name="or_try">Or try</string>
+    <string name="search_failed">Search failed</string>
+    <string name="search_failed_text">The books did not come. Try again in a moment.</string>
+    <string name="try_again">Try again</string>
+    <string name="book_on_shelf">%1$s is on your shelf</string>
+    <string name="undo">Undo</string>
+</resources>

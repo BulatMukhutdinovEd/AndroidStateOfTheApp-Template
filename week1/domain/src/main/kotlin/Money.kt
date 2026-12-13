@@ -18,11 +18,10 @@ data class Money(val satang: Long) {
     companion object {
         val ZERO = Money(0)
 
-        // TODO(lecture 4): read "450.50", "450" and "450.5"
-        //  as Money, with no Double. Bad text gives null.
+        // TODO(lecture 4): read "450.50", "450" and "450.5" as Money, with no Double.
+        //  Bad text gives null.
         //  Look at: Person.parseId().
-        //  Done when: MoneyParseTest is green
-        //  and Main prints ฿450.50 for "450.5".
+        //  Done when: MoneyParseTest is green and Main prints ฿450.50 for "450.5".
         fun parse(text: String): Money? = null
     }
 }

@@ -11,6 +11,7 @@ sealed interface SplitRule {
 fun describe(rule: SplitRule): String = when (rule) {
     SplitRule.Equal -> "split equally"
     is SplitRule.Exact -> "exact amounts for ${rule.amounts.size} people"
-    // TODO(lecture 4): Percent gives "by percent, largest share 50%" — the largest percentage in the map.
+    // TODO(lecture 4): Percent gives "by percent, largest share 50%"
+    //  — the largest percentage in the map.
     //  Done when: Main prints one line per rule, three lines in total.
 }
