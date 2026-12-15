@@ -9,17 +9,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-// TODO(step 7): keep the query in a SavedStateHandle, so that it survives the end of the process;
-//  a ViewModel made with a query searches again at once.
-//  Hint: class …(savedState: SavedStateHandle) : ViewModel() gets it from viewModel();
-//  savedState.getMutableStateFlow(key = …, initialValue = …) is a MutableStateFlow it keeps;
-//  init { … } runs when the ViewModel is made; put it under the states that it uses.
-//  Done when: with Don't keep activities on, Home,
-//  then Shelf again: the query and its books are back.
-class SearchViewModel : ViewModel() {
+class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
 
-    // The text of the search field.
-    private val _query = MutableStateFlow("")
+    // The text of the search field; it survives the death of the process.
+    private val _query = savedState.getMutableStateFlow(
+        key = "query",
+        initialValue = "",
+    )
     val query: StateFlow<String> = _query.asStateFlow()
 
     // What the screen shows.
@@ -33,6 +29,12 @@ class SearchViewModel : ViewModel() {
     // The book saved last, for the snackbar; null: nothing to show.
     private val _savedBook = MutableStateFlow<Book?>(null)
     val savedBook: StateFlow<Book?> = _savedBook.asStateFlow()
+
+    init {
+        if (_query.value.isNotEmpty()) {
+            search()
+        }
+    }
 
     fun onQueryChange(text: String) {
         _query.value = text
