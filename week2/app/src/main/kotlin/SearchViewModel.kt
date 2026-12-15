@@ -19,16 +19,12 @@ import kotlinx.coroutines.launch
 class SearchViewModel : ViewModel() {
 
     // The text of the search field.
-    val query = MutableStateFlow("")
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
 
     // The books of the last search.
-    val books = MutableStateFlow(emptyList<Book>())
-
-    // TODO(step 2): only this ViewModel may change the query and the books:
-    //  keep each MutableStateFlow private, and give the screen a read-only StateFlow of it.
-    //  Hint: private val _x = MutableStateFlow(…) is the one you change;
-    //  val x: StateFlow<…> = _x.asStateFlow() is the one the screen reads.
-    //  Done when: the project builds, and Search and Clear work as before.
+    private val _books = MutableStateFlow(emptyList<Book>())
+    val books: StateFlow<List<Book>> = _books.asStateFlow()
 
     // TODO(step 5): Replace _books and books with _uiState
     //  and uiState of type SearchUiState, Start at first.
@@ -48,7 +44,7 @@ class SearchViewModel : ViewModel() {
     //  Hint: a Set works with + and -: ids + id, ids - id.
 
     fun onQueryChange(text: String) {
-        query.value = text
+        _query.value = text
     }
 
     fun search() {
@@ -56,11 +52,11 @@ class SearchViewModel : ViewModel() {
         //  FakeBookSource.search(…) and remove Thread.sleep.
         //  Hint: search(…) is a suspend function: call it in viewModelScope.launch { … }.
         //  Done when: Search shows the books after 1.5 seconds.
-        books.value = FakeBookSource.findNow(query.value)
+        _books.value = FakeBookSource.findNow(_query.value)
     }
 
     fun clear() {
-        query.value = ""
-        books.value = emptyList()
+        _query.value = ""
+        _books.value = emptyList()
     }
 }
