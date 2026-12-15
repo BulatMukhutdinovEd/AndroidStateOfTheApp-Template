@@ -2,18 +2,14 @@ package com.stateoftheapp.shelf
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,15 +23,26 @@ fun SearchScreen(
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val shelf by viewModel.shelf.collectAsStateWithLifecycle()
+    val savedBook by viewModel.savedBook.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    // TODO(step 6): Read shelf and savedBook from the ViewModel.
-    //  Pass to SearchContent: shelf, a SnackbarHostState, and onSave that calls viewModel.save.
-    //  When savedBook is not null, show a snackbar "… is on your shelf" with Undo.
-    //  A tap on Undo calls viewModel.undo.
-    //  After the snackbar, call viewModel.savedBookShown().
-    //  Look at: SnackbarSample at the end of this file.
-    //  Hint: the texts: R.string.book_on_shelf, R.string.undo.
-    //  Done when: + marks the book, Undo takes the mark away.
+    val book = savedBook
+    if (book != null) {
+        val message = stringResource(R.string.book_on_shelf, book.title)
+        val undo = stringResource(R.string.undo)
+        LaunchedEffect(book) {
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = undo,
+                withDismissAction = true,
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.undo(book)
+            }
+            viewModel.savedBookShown()
+        }
+    }
 
     SearchContent(
         query = query,
@@ -44,6 +51,9 @@ fun SearchScreen(
         onSearch = { viewModel.search() },
         onClear = { viewModel.clear() },
         modifier = modifier,
+        shelf = shelf,
+        onSave = { viewModel.save(it) },
+        snackbarHostState = snackbarHostState,
     )
 }
 
@@ -83,45 +93,6 @@ fun SearchContent(
                 is SearchUiState.Empty -> NothingFound(state.query, onClear, onPick)
                 is SearchUiState.Error -> SearchError(onRetry = onSearch)
             }
-        }
-    }
-}
-
-// A sample for TODO(step 6), not used in the app:
-// a snackbar for a message that is null when there is nothing to show.
-@Composable
-fun SnackbarSample() {
-    // One host for the snackbars of a screen, kept between drawings.
-    val snackbarHostState = remember { SnackbarHostState() }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    // A copy in a val: the check for null does not work on a property with by.
-    val text = error
-    if (text != null) {
-        // stringResource works here, but not inside LaunchedEffect.
-        val tryAgain = stringResource(R.string.try_again)
-        LaunchedEffect(text) {
-            val result = snackbarHostState.showSnackbar(
-                message = text,
-                actionLabel = tryAgain,
-                withDismissAction = true,
-            )
-            if (result == SnackbarResult.ActionPerformed) {
-                // a tap on Try again
-            }
-            error = null
-        }
-    }
-
-    val failed = stringResource(R.string.search_failed)
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { innerPadding ->
-        Button(
-            onClick = { error = failed },
-            modifier = Modifier.padding(innerPadding),
-        ) {
-            Text(stringResource(R.string.try_title))
         }
     }
 }

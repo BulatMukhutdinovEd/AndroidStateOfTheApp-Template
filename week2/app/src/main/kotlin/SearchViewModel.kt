@@ -26,14 +26,13 @@ class SearchViewModel : ViewModel() {
     private val _uiState = MutableStateFlow<SearchUiState>(SearchUiState.Start)
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
-    // TODO(step 6): Add 2 states, like uiState above:
-    //  shelf: StateFlow<Set<String>> with the ids of the books on the shelf, empty at first.
-    //  savedBook: StateFlow<Book?> with the book saved last, for the snackbar; null at first.
-    //  Add 3 functions:
-    //  save(book) adds book.id to the shelf and sets savedBook.
-    //  undo(book) takes book.id away from the shelf.
-    //  savedBookShown() sets savedBook back to null.
-    //  Hint: a Set works with + and -: ids + id, ids - id.
+    // The ids of the books on the shelf, in memory for now.
+    private val _shelf = MutableStateFlow(emptySet<String>())
+    val shelf: StateFlow<Set<String>> = _shelf.asStateFlow()
+
+    // The book saved last, for the snackbar; null: nothing to show.
+    private val _savedBook = MutableStateFlow<Book?>(null)
+    val savedBook: StateFlow<Book?> = _savedBook.asStateFlow()
 
     fun onQueryChange(text: String) {
         _query.value = text
@@ -59,5 +58,18 @@ class SearchViewModel : ViewModel() {
     fun clear() {
         _query.value = ""
         _uiState.value = SearchUiState.Start
+    }
+
+    fun save(book: Book) {
+        _shelf.value = _shelf.value + book.id
+        _savedBook.value = book
+    }
+
+    fun undo(book: Book) {
+        _shelf.value = _shelf.value - book.id
+    }
+
+    fun savedBookShown() {
+        _savedBook.value = null
     }
 }
