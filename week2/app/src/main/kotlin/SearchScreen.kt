@@ -21,14 +21,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun SearchScreen(modifier: Modifier = Modifier) {
-    // TODO(step 1): take the query and the books from the SearchViewModel in place
-    //  of these 2 states, and send it the events: a new text, Search and Clear.
-    //  Hint: a parameter viewModel: SearchViewModel = viewModel() gets the ViewModel of the screen;
-    //  val … by flow.collectAsStateWithLifecycle() reads a flow.
-    //  Done when: search tolkien, turn the phone: the books stay.
-    var query by remember { mutableStateOf("") }
-    var books by remember { mutableStateOf(emptyList<Book>()) }
+fun SearchScreen(
+    modifier: Modifier = Modifier,
+    viewModel: SearchViewModel = viewModel(),
+) {
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val books by viewModel.books.collectAsStateWithLifecycle()
 
     // TODO(step 6): Read shelf and savedBook from the ViewModel.
     //  Pass to SearchContent: shelf, a SnackbarHostState, and onSave that calls viewModel.save.
@@ -42,12 +40,9 @@ fun SearchScreen(modifier: Modifier = Modifier) {
     SearchContent(
         query = query,
         books = books,
-        onQueryChange = { query = it },
-        onSearch = { books = FakeBookSource.findNow(query) },
-        onClear = {
-            query = ""
-            books = emptyList()
-        },
+        onQueryChange = { viewModel.onQueryChange(it) },
+        onSearch = { viewModel.search() },
+        onClear = { viewModel.clear() },
         modifier = modifier,
     )
 }
