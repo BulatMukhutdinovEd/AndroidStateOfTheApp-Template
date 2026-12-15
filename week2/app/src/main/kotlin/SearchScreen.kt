@@ -26,7 +26,7 @@ fun SearchScreen(
     viewModel: SearchViewModel = viewModel(),
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
-    val books by viewModel.books.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     // TODO(step 6): Read shelf and savedBook from the ViewModel.
     //  Pass to SearchContent: shelf, a SnackbarHostState, and onSave that calls viewModel.save.
@@ -39,7 +39,7 @@ fun SearchScreen(
 
     SearchContent(
         query = query,
-        books = books,
+        state = state,
         onQueryChange = { viewModel.onQueryChange(it) },
         onSearch = { viewModel.search() },
         onClear = { viewModel.clear() },
@@ -51,7 +51,7 @@ fun SearchScreen(
 @Composable
 fun SearchContent(
     query: String,
-    books: List<Book>,
+    state: SearchUiState,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onClear: () -> Unit,
@@ -72,19 +72,16 @@ fun SearchContent(
                 onClear = onClear,
                 modifier = Modifier.padding(16.dp),
             )
-            // TODO(step 5): a state in place of the books: for each state its composable,
-            //  StartSuggestions, LoadingList, BookList, NothingFound or SearchError.
-            //  Hint: when (state) { is SearchUiState.Content -> … }
-            //  Done when: each state shows; error gives SearchError.
-            if (books.isEmpty()) {
-                StartSuggestions(
-                    onPick = { text ->
-                        onQueryChange(text)
-                        onSearch()
-                    },
-                )
-            } else {
-                BookList(books, shelf, onSave)
+            val onPick = { text: String ->
+                onQueryChange(text)
+                onSearch()
+            }
+            when (state) {
+                is SearchUiState.Start -> StartSuggestions(onPick)
+                is SearchUiState.Loading -> LoadingList()
+                is SearchUiState.Content -> BookList(state.books, shelf, onSave)
+                is SearchUiState.Empty -> NothingFound(state.query, onClear, onPick)
+                is SearchUiState.Error -> SearchError(onRetry = onSearch)
             }
         }
     }

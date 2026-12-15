@@ -22,17 +22,9 @@ class SearchViewModel : ViewModel() {
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
-    // The books of the last search.
-    private val _books = MutableStateFlow(emptyList<Book>())
-    val books: StateFlow<List<Book>> = _books.asStateFlow()
-
-    // TODO(step 5): Replace _books and books with _uiState
-    //  and uiState of type SearchUiState, Start at first.
-    //  search() sets Loading, then Content, Empty or Error.
-    //  clear() sets Start.
-    //  Hint: MutableStateFlow<SearchUiState>(…) takes each state;
-    //  with no <SearchUiState>, it takes only Start.
-    //  try { … } catch (e: IOException) { … } catches the error of FakeBookSource.search.
+    // What the screen shows.
+    private val _uiState = MutableStateFlow<SearchUiState>(SearchUiState.Start)
+    val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
     // TODO(step 6): Add 2 states, like uiState above:
     //  shelf: StateFlow<Set<String>> with the ids of the books on the shelf, empty at first.
@@ -50,12 +42,22 @@ class SearchViewModel : ViewModel() {
     fun search() {
         val text = _query.value
         viewModelScope.launch {
-            _books.value = FakeBookSource.search(text)
+            _uiState.value = SearchUiState.Loading
+            _uiState.value = try {
+                val books = FakeBookSource.search(text)
+                if (books.isEmpty()) {
+                    SearchUiState.Empty(text)
+                } else {
+                    SearchUiState.Content(books)
+                }
+            } catch (e: IOException) {
+                SearchUiState.Error
+            }
         }
     }
 
     fun clear() {
         _query.value = ""
-        _books.value = emptyList()
+        _uiState.value = SearchUiState.Start
     }
 }
