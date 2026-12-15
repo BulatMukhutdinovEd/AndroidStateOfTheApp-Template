@@ -8,13 +8,14 @@ import kotlinx.coroutines.launch
 suspend fun main() {
     val scope = CoroutineScope(Dispatchers.Default)
     println("1. Order")
-    // TODO 1: Make the coffee and the toast at the same time:
-    //  brew() in one coroutine and toast() in another one.
-    //  Then wait until both coroutines end.
-    //  Hint: scope.launch { … } gives a Job; job.join() waits.
-    //  Done when: the output shows 1. Order, then toast is ready, then coffee is ready.
-    println("${brew()} is ready")
-    println("${toast()} is ready")
+    val coffeeJob = scope.launch {
+        println("${brew()} is ready")
+    }
+    val toastJob = scope.launch {
+        println("${toast()} is ready")
+    }
+    coffeeJob.join()
+    toastJob.join()
 }
 
 // Waits 1 s like a coffee machine, then gives the coffee.

@@ -48,15 +48,10 @@ class SearchViewModel : ViewModel() {
     }
 
     fun search() {
-        // TODO(step 4): Replace FakeBookSource.findNow(…) with
-        //  FakeBookSource.search(…) and remove Thread.sleep.
-        //  Hint: search(…) is a suspend function: call it in viewModelScope.launch { … }.
-        //  Done when: Search shows the books after 1.5 seconds.
-
-        // Waits 10 s on the main thread, like a slow response
-        // from the network. Your TODO of step 4 deletes this line.
-        Thread.sleep(10_000)
-        _books.value = FakeBookSource.findNow(_query.value)
+        val text = _query.value
+        viewModelScope.launch {
+            _books.value = FakeBookSource.search(text)
+        }
     }
 
     fun clear() {
