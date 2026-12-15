@@ -21,8 +21,8 @@ class SearchViewModel : ViewModel() {
     // The text of the search field.
     val query = MutableStateFlow("")
 
-    // TODO(step 1): keep the books of the last search here, as the query above:
-    //  search() fills them from FakeBookSource.findNow(…), clear() empties them.
+    // The books of the last search.
+    val books = MutableStateFlow(emptyList<Book>())
 
     // TODO(step 2): only this ViewModel may change the query and the books:
     //  keep each MutableStateFlow private, and give the screen a read-only StateFlow of it.
@@ -56,9 +56,11 @@ class SearchViewModel : ViewModel() {
         //  FakeBookSource.search(…) and remove Thread.sleep.
         //  Hint: search(…) is a suspend function: call it in viewModelScope.launch { … }.
         //  Done when: Search shows the books after 1.5 seconds.
+        books.value = FakeBookSource.findNow(query.value)
     }
 
     fun clear() {
         query.value = ""
+        books.value = emptyList()
     }
 }

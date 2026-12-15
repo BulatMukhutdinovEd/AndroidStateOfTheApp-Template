@@ -1,4 +1,3 @@
-Links of lecture 5
+Links of lecture 6
 
-Material Theme Builder, to make your own colors and fonts:
-https://material-foundation.github.io/material-theme-builder/
+This lecture asks you to open no links.
