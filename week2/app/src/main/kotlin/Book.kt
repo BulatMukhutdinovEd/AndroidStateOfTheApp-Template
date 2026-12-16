@@ -1,11 +1,11 @@
 package com.stateoftheapp.shelf
 
-// A book of the search. The cover is a colour and a letter until the real covers come.
+// A book of Shelf, as the screens show it.
 data class Book(
     val id: String,
     val title: String,
     val author: String,
-    val year: Int,
-    val cover: Long,
-    val ink: Long,
+    val year: Int?,
+    // The address of its cover on the internet; null: the book has no cover.
+    val coverUrl: String?,
 )

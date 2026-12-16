@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A cover while it loads: a plain grey card. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="52dp"
+    android:height="76dp"
+    android:viewportWidth="52"
+    android:viewportHeight="76">
+    <path
+        android:fillColor="#E4E1F0"
+        android:pathData="M0,0h52v76h-52z" />
+</vector>
