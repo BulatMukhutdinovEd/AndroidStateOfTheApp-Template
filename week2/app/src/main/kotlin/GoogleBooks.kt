@@ -20,13 +20,13 @@ private const val BASE_URL = "https://www.googleapis.com/books/v1/"
 // How Retrofit talks to Google Books: a function for each request.
 interface GoogleBooksApi {
 
-    // TODO(step 5): Add the function volumes for the endpoint volumes: the books of a search.
-    //  It gets the text of the search for the key q and the number of books for the key maxResults.
-    //  It gives a VolumesResponse.
-    //  Hint: @GET("…") goes on a suspend fun, and @Query("…") on each of its parameters.
-    //  The request: GET https://www.googleapis.com/books/v1/volumes?q=tolkien&maxResults=20
-    //  The response, in short: { "totalItems": 579, "items": [ { "id": "CixXEAAAQBAJ", … }, … ] }
-    //  Done when: the project builds.
+    // The books of a search: GET volumes?q=tolkien&maxResults=20
+    // Home asks for the books of a subject the same way: q=subject:fantasy
+    @GET("volumes")
+    suspend fun volumes(
+        @Query("q") query: String,
+        @Query("maxResults") limit: Int,
+    ): VolumesResponse
 }
 
 // The response of volumes, with only the keys we need. No books: the response has no key items.
@@ -35,32 +35,38 @@ data class VolumesResponse(
     val items: List<Volume> = emptyList(),
 )
 
-// TODO(step 5): Read the object volumeInfo of each book: add the key volumeInfo to Volume.
-//  Add the class VolumeInfo for it, with the keys title, authors, publishedDate and imageLinks,
-//  and the class ImageLinks for imageLinks, with its key thumbnail.
-//  Then write the function Volume.toBook(), which makes a Book of the app.
-//  Hint: authors is a list of names. Any key of volumeInfo can be missing, even title:
-//  give each a default value.
-//  publishedDate is a text like "2012-11-08": take(4).toIntOrNull() gives its year.
-//  coverUrl(…) below makes the address of the cover from the thumbnail.
-//  A book of the response, in short:
-//  {
-//    "id": "CixXEAAAQBAJ",
-//    "volumeInfo": {
-//      "title": "The Hobbit",
-//      "authors": ["J.R.R. Tolkien"],
-//      "publishedDate": "2012-11-08",
-//      "imageLinks": { "thumbnail": "http://books.google.com/books/content?id=CixXEAAAQBAJ&…" },
-//      …
-//    }
-//  }
-//  Done when: the project builds.
-
-// One book of the response.
+// One book of the response: its id, and an object with what we know of it.
 @Serializable
 data class Volume(
     val id: String,
+    val volumeInfo: VolumeInfo,
 )
+
+@Serializable
+data class VolumeInfo(
+    // A few books of the response have no title.
+    val title: String = "",
+    val authors: List<String> = emptyList(),
+    // "1937", "1937-09" or "1937-09-21"
+    val publishedDate: String? = null,
+    val imageLinks: ImageLinks? = null,
+)
+
+@Serializable
+data class ImageLinks(
+    val thumbnail: String? = null,
+)
+
+// The book of the app, made from the book of the response.
+fun Volume.toBook(): Book {
+    return Book(
+        id = id,
+        title = volumeInfo.title,
+        author = volumeInfo.authors.firstOrNull() ?: "",
+        year = volumeInfo.publishedDate?.take(4)?.toIntOrNull(),
+        coverUrl = coverUrl(volumeInfo.imageLinks?.thumbnail),
+    )
+}
 
 // The address of a cover from its thumbnail; null: the book has no cover.
 // The thumbnail is small, 128 px wide: fife=w600 asks for 600 px.
