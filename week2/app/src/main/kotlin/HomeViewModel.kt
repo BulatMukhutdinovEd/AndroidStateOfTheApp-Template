@@ -19,28 +19,32 @@ class HomeViewModel : ViewModel() {
         load()
     }
 
-    // TODO(step 10): Load the 2 rows from Google Books at the same time.
-    //  In loadRow, take 12 books from GoogleBooks.api.volumes(…) in place of FakeBookSource,
-    //  with query = "subject:$subject", and only the books with a title, like the search.
-    //  Add a catch of HttpException that also returns RowState.Failed.
-    //  In load, call each loadRow(…) in an async of its own, then set both rows at once.
-    //  Hint: async { … } starts a coroutine that returns a value; await() waits for that value.
-    //  Done when: both rows come together, with their covers.
     fun load() {
         viewModelScope.launch {
             _uiState.value = HomeUiState()
-            val fantasy = loadRow("fantasy")
-            _uiState.value = _uiState.value.copy(fantasy = fantasy)
-            val scienceFiction = loadRow("science_fiction")
-            _uiState.value = _uiState.value.copy(scienceFiction = scienceFiction)
+            val fantasy = async { loadRow("fantasy") }
+            val scienceFiction = async { loadRow("science_fiction") }
+            _uiState.value = HomeUiState(
+                fantasy = fantasy.await(),
+                scienceFiction = scienceFiction.await(),
+            )
         }
     }
 
     // One row: its books, or Failed. A failure stays inside its row.
     private suspend fun loadRow(subject: String): RowState {
         return try {
-            RowState.Books(FakeBookSource.subject(subject))
+            val response = GoogleBooks.api.volumes(
+                query = "subject:$subject",
+                limit = 12,
+            )
+            val books = response.items
+                .map { it.toBook() }
+                .filter { it.title.isNotEmpty() }
+            RowState.Books(books)
         } catch (e: IOException) {
+            RowState.Failed
+        } catch (e: HttpException) {
             RowState.Failed
         }
     }
