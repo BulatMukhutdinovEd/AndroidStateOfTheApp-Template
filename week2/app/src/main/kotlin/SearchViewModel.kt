@@ -52,10 +52,6 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
         val text = _query.value
         viewModelScope.launch {
             _uiState.value = SearchUiState.Loading
-            // TODO(step 8): Set ServerError when the server responds with an error code:
-            //  catch an HttpException too.
-            //  Hint: a try can have several catch blocks, one for each type of exception.
-            //  Done when: a search for the word error no longer closes the app.
             _uiState.value = try {
                 val response = GoogleBooks.api.volumes(
                     query = text,
@@ -71,6 +67,8 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
                 }
             } catch (e: IOException) {
                 SearchUiState.NoConnection
+            } catch (e: HttpException) {
+                SearchUiState.ServerError
             }
         }
     }
