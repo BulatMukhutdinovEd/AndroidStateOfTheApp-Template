@@ -29,22 +29,26 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 
-// TODO(step 7): Show the cover from book.coverUrl with AsyncImage when the book has one,
-//  and LetterCover when it has none or its cover fails to load.
-//  While the cover loads, show R.drawable.cover_loading. The cover fades in, fills its box
-//  and has the rounded corners of LetterCover.
-//  contentDescription = null: the row already says the title for TalkBack.
-//  Hint: AsyncImage(model = …, …) takes contentScale, like Image. It also takes
-//  placeholder = painterResource(…), the picture while it loads, and onError = { … },
-//  which runs when the picture fails to load. Its model can be
-//  ImageRequest.Builder(LocalContext.current).data(…).crossfade(true).build().
-//  Keep the failure in a state: remember(key) { … } makes a new state when its key changes.
-//  Done when: the results of tolkien show their covers, and the letters where a cover is missing.
-
 // The cover of a book. It only decorates: the row says the title.
 @Composable
 fun BookCover(book: Book, modifier: Modifier = Modifier) {
-    LetterCover(book, modifier)
+    val url = book.coverUrl
+    var failed by remember(url) { mutableStateOf(false) }
+    if (url == null || failed) {
+        LetterCover(book, modifier)
+    } else {
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(url)
+                .crossfade(true)
+                .build(),
+            contentDescription = null,
+            placeholder = painterResource(R.drawable.cover_loading),
+            onError = { failed = true },
+            contentScale = ContentScale.Crop,
+            modifier = modifier.clip(RoundedCornerShape(6.dp)),
+        )
+    }
 }
 
 // A book with no cover: a card in the colour of its title and the 1st letters of the title.
