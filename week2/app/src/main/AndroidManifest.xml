@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- TODO(step 3): Let the app use the internet: remove the comment marks around the next line.
-         Done when: after the search tolkien, Logcat shows the JSON of Google Books. -->
-    <!-- <uses-permission android:name="android.permission.INTERNET" /> -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:label="Shelf"
