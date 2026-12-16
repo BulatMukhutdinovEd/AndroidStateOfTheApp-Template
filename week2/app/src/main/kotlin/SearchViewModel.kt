@@ -1,19 +1,14 @@
 package com.stateoftheapp.shelf
 
-import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
-import java.net.URL
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 
 class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
@@ -62,19 +57,13 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
             //  Hint: a try can have several catch blocks, one for each type of exception.
             //  Done when: a search for the word error no longer closes the app.
             _uiState.value = try {
-                val json = withContext(Dispatchers.IO) {
-                    URL(searchAddress(text)).readText()
-                }
-                Log.d("Search", json)
-
-                // TODO(step 6): Take the books from GoogleBooks.api.volumes(…): ask for 20 books,
-                //  then make a Book of each Volume of its items with toBook().
-                //  Keep only the books with a title.
-                //  Remove the request of steps 1 and 2 with its Log.d, the call of FakeBookSource
-                //  and the function searchAddress at the end of this file.
-                //  Hint: filter { … } keeps the items for which its block is true.
-                //  Done when: the search for tolkien shows real books of Google Books.
-                val books = FakeBookSource.search(text)
+                val response = GoogleBooks.api.volumes(
+                    query = text,
+                    limit = 20,
+                )
+                val books = response.items
+                    .map { it.toBook() }
+                    .filter { it.title.isNotEmpty() }
                 if (books.isEmpty()) {
                     SearchUiState.Empty(text)
                 } else {
@@ -103,13 +92,4 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
     fun savedBookShown() {
         _savedBook.value = null
     }
-}
-
-// The address of a search on Google Books: 20 books, and your key.
-// Uri.encode makes the text safe for an address: "jane austen" becomes "jane%20austen".
-fun searchAddress(text: String): String {
-    val base = "https://www.googleapis.com/books/v1/volumes"
-    val query = Uri.encode(text)
-    val key = BuildConfig.BOOKS_API_KEY
-    return "$base?q=$query&maxResults=20&key=$key"
 }
