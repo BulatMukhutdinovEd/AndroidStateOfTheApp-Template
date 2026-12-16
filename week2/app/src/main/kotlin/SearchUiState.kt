@@ -14,6 +14,9 @@ sealed interface SearchUiState {
     // The search found no book for the query.
     data class Empty(val query: String) : SearchUiState
 
-    // The search failed.
-    object Error : SearchUiState
+    // The search failed: the phone could not reach the server.
+    object NoConnection : SearchUiState
+
+    // The search failed: the server responded with an error.
+    object ServerError : SearchUiState
 }

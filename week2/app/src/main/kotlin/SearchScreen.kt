@@ -86,12 +86,17 @@ fun SearchContent(
                 onQueryChange(text)
                 onSearch()
             }
+            // TODO(step 8): Show NoConnectionMessage for NoConnection and ServerErrorMessage for ServerError,
+            //  in place of SearchError. Both get onRetry, as SearchError does.
+            //  Done when: airplane mode shows No connection, the search for error shows
+            //  Google Books is not responding, and Try again searches again.
             when (state) {
                 is SearchUiState.Start -> StartSuggestions(onPick)
                 is SearchUiState.Loading -> LoadingList()
                 is SearchUiState.Content -> BookList(state.books, shelf, onSave)
                 is SearchUiState.Empty -> NothingFound(state.query, onClear, onPick)
-                is SearchUiState.Error -> SearchError(onRetry = onSearch)
+                is SearchUiState.NoConnection -> SearchError(onRetry = onSearch)
+                is SearchUiState.ServerError -> SearchError(onRetry = onSearch)
             }
         }
     }

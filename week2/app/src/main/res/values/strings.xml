@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Shelf</string>
     <string name="search_label">Title or author</string>
     <string name="clear">Clear</string>
     <string name="try_title">Try</string>
@@ -17,6 +18,18 @@
     <string name="search_failed">Search failed</string>
     <string name="search_failed_text">The books did not come. Try again in a moment.</string>
     <string name="try_again">Try again</string>
+    <string name="no_connection">No connection</string>
+    <string name="no_connection_text">Search needs the internet. Turn on Wi-Fi or mobile data, then try again.</string>
+    <string name="server_error">Google Books is not responding</string>
+    <string name="server_error_text">The problem is on their side, not on your phone. Try again in a minute.</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_search">Search</string>
+    <string name="home_title">A story for every mood</string>
+    <string name="fantasy">Fantasy</string>
+    <string name="science_fiction">Science fiction</string>
+    <string name="row_failed">%1$s did not load</string>
+    <string name="row_failed_text">Check the connection, then try again.</string>
+    <string name="loading_row">Loading %1$s</string>
     <string name="book_on_shelf">%1$s is on your shelf</string>
     <string name="undo">Undo</string>
 </resources>

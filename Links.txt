@@ -1,3 +1,7 @@
-Links of lecture 6
+Links of lecture 7
 
-This lecture asks you to open no links.
+The console of Google Cloud, to make your project and your key:
+https://console.cloud.google.com
+
+The request to open in a browser; put your key at its end, after key=
+https://www.googleapis.com/books/v1/volumes?q=hobbit&maxResults=2&key=

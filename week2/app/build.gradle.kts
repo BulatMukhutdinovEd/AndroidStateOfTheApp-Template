@@ -1,7 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Your key of Google Books: the line googleBooksKey=… in the file local.properties of the project.
+// local.properties is not in git, so your key does not go to the repository.
+val localProperties = Properties()
+val localFile = rootProject.file("local.properties")
+if (localFile.isFile) {
+    localFile.inputStream().use { localProperties.load(it) }
+}
+val booksKey = localProperties.getProperty("googleBooksKey", "")
 
 android {
     namespace = "com.stateoftheapp.shelf"
@@ -13,10 +24,13 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        // The key in our code: BuildConfig.BOOKS_API_KEY
+        buildConfigField("String", "BOOKS_API_KEY", "\"$booksKey\"")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

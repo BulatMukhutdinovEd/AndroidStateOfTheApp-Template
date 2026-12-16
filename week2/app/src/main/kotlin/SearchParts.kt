@@ -226,7 +226,7 @@ fun BookRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${book.author} · ${book.year}",
+                text = listOfNotNull(book.author.ifEmpty { null }, book.year).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -262,33 +262,6 @@ private fun SavedMark(book: Book) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(Bookmark, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
-    }
-}
-
-// The cover: its colour and the 1st letter of the title. It only decorates: the row reads the title.
-@Composable
-fun BookCover(book: Book, modifier: Modifier = Modifier) {
-    val letter = book.title.removePrefix("The ").removePrefix("A ").first().toString()
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(Color(book.cover))
-            .clearAndSetSemantics { },
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        Box(
-            Modifier
-                .width(5.dp)
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.18f))
-        )
-        Text(
-            text = letter,
-            color = Color(book.ink),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier.padding(start = 10.dp, bottom = 4.dp),
-        )
     }
 }
 
@@ -385,11 +358,44 @@ fun SearchError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
         text = stringResource(R.string.search_failed_text),
         modifier = modifier,
     ) {
-        Button(onClick = onRetry, modifier = Modifier.height(56.dp)) {
-            Icon(Icons.Filled.Refresh, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.try_again))
-        }
+        RetryButton(onRetry)
+    }
+}
+
+// The search failed because the phone could not reach Google Books.
+@Composable
+fun NoConnectionMessage(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Message(
+        icon = WifiOff,
+        title = stringResource(R.string.no_connection),
+        text = stringResource(R.string.no_connection_text),
+        modifier = modifier,
+    ) {
+        RetryButton(onRetry)
+    }
+}
+
+// The search failed because Google Books responded with an error.
+@Composable
+fun ServerErrorMessage(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Message(
+        icon = Server,
+        title = stringResource(R.string.server_error),
+        text = stringResource(R.string.server_error_text),
+        modifier = modifier,
+        iconBackground = MaterialTheme.colorScheme.errorContainer,
+        iconTint = MaterialTheme.colorScheme.onErrorContainer,
+    ) {
+        RetryButton(onRetry)
+    }
+}
+
+@Composable
+private fun RetryButton(onRetry: () -> Unit) {
+    Button(onClick = onRetry, modifier = Modifier.height(56.dp)) {
+        Icon(Icons.Filled.Refresh, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.try_again))
     }
 }
 
@@ -399,6 +405,8 @@ private fun Message(
     title: String,
     text: String,
     modifier: Modifier = Modifier,
+    iconBackground: Color = MaterialTheme.colorScheme.primaryContainer,
+    iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     actions: @Composable () -> Unit,
 ) {
     Column(
@@ -411,14 +419,14 @@ private fun Message(
             modifier = Modifier
                 .size(150.dp)
                 .clip(CookieShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(iconBackground),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = iconTint,
             )
         }
         Spacer(Modifier.height(24.dp))
@@ -476,5 +484,36 @@ private val Bookmark: ImageVector = ImageVector.Builder(
     viewportHeight = 24f,
 ).addPath(
     pathData = PathParser().parsePathString("M17,3H7c-1.1,0 -2,0.9 -2,2v16l7,-3 7,3V5c0,-1.1 -0.9,-2 -2,-2z").toNodes(),
+    fill = SolidColor(Color.Black),
+).build()
+
+private val WifiOff: ImageVector = ImageVector.Builder(
+    name = "WifiOff",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).addPath(
+    pathData = PathParser().parsePathString(
+        "M23.64,7c-0.45,-0.34 -4.93,-4 -11.64,-4 -1.5,0 -2.89,0.19 -4.15,0.48L18.18,13.8 23.64,7z" +
+            "M17.04,15.22L3.27,1.44 2,2.72l2.05,2.06C1.91,5.76 0.59,6.82 0.36,7l11.63,14.49 0.01,0.01 " +
+            "0.01,-0.01 3.9,-4.86 3.32,3.32 1.27,-1.27 -3.46,-3.46z"
+    ).toNodes(),
+    fill = SolidColor(Color.Black),
+).build()
+
+private val Server: ImageVector = ImageVector.Builder(
+    name = "Server",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).addPath(
+    pathData = PathParser().parsePathString(
+        "M20,13H4c-0.55,0 -1,0.45 -1,1v6c0,0.55 0.45,1 1,1h16c0.55,0 1,-0.45 1,-1v-6c0,-0.55 -0.45,-1 -1,-1z" +
+            "M7,19c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2z" +
+            "M20,3H4c-0.55,0 -1,0.45 -1,1v6c0,0.55 0.45,1 1,1h16c0.55,0 1,-0.45 1,-1V4c0,-0.55 -0.45,-1 -1,-1z" +
+            "M7,9c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2z"
+    ).toNodes(),
     fill = SolidColor(Color.Black),
 ).build()
