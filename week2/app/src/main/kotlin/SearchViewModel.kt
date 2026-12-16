@@ -61,11 +61,9 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
             //  Hint: a try can have several catch blocks, one for each type of exception.
             //  Done when: a search for the word error no longer closes the app.
             _uiState.value = try {
-                // TODO(step 2): Read the response on a thread for the network, not on the main thread.
-                //  Hint: withContext(Dispatchers.IO) { … } runs its block on a thread for the network
-                //  and gives the value of its last line.
-                //  Done when: Logcat no longer shows NetworkOnMainThreadException after a search.
-                val json = URL(searchAddress(text)).readText()
+                val json = withContext(Dispatchers.IO) {
+                    URL(searchAddress(text)).readText()
+                }
                 Log.d("Search", json)
 
                 // TODO(step 6): Take the books from GoogleBooks.api.volumes(…): ask for 20 books,
