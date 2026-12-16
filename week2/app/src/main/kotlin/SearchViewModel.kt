@@ -32,6 +32,9 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
     private val _savedBook = MutableStateFlow<Book?>(null)
     val savedBook: StateFlow<Book?> = _savedBook.asStateFlow()
 
+    // The search that runs now; null: no search yet.
+    private var searchJob: Job? = null
+
     init {
         if (_query.value.isNotEmpty()) {
             search()
@@ -42,15 +45,10 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
         _query.value = text
     }
 
-    // TODO(step 9): Keep the Job of the search in a variable searchJob.
-    //  Cancel it at the start of search() and in clear().
-    //  Hint: launch { … } returns the Job of its coroutine; job.cancel() stops the coroutine.
-    //  A variable that can hold no job yet: var …: Job? = null.
-    //  Done when: tap tolkien, then the cross at once: the start screen stays.
-
     fun search() {
         val text = _query.value
-        viewModelScope.launch {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
             _uiState.value = SearchUiState.Loading
             _uiState.value = try {
                 val response = GoogleBooks.api.volumes(
@@ -74,6 +72,7 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
     }
 
     fun clear() {
+        searchJob?.cancel()
         _query.value = ""
         _uiState.value = SearchUiState.Start
     }
