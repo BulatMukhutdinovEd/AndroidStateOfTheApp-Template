@@ -3,6 +3,8 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // JSON into Kotlin classes: @Serializable
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Your key of Google Books: the line googleBooksKey=… in the file local.properties of the project.
@@ -49,6 +51,16 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     // A flow in Compose: collectAsStateWithLifecycle()
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // The web service of Google Books: Retrofit with a converter of JSON
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.kotlinx.serialization.json)
+    // The connection under Retrofit, and its log of each request in Logcat
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+    // Images from the internet: AsyncImage
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
