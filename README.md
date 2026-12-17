@@ -19,5 +19,7 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
   `week2.app` in the list of Run configurations.
 - `week2/practice` — the exercises of week 2 in plain Kotlin: a file for each topic, from `01_Coroutines.kt` on, with a
   numbered TODO for each exercise; run a file with the green arrow next to its `main()`.
+- `Links.txt` — the links that the lecture of today asks you to open; each lecture puts its own links there. To see this
+  file and the folder `docs` in Android Studio, switch the view over the tree of files from **Android** to **Project**.
 - `docs/emulator.md` — the homework of lecture 1: make the emulator Medium Phone API 36 and check that it works, step by step with pictures.
 - `docs/theme-builder.md` — lecture 5: make your own colors and fonts in Material Theme Builder and put them into the app, step by step with pictures.

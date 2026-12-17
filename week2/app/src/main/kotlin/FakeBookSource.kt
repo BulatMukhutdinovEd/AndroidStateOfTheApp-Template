@@ -6,7 +6,7 @@ import kotlinx.coroutines.delay
 // A fake source of books for today: the real search on the internet comes later.
 object FakeBookSource {
 
-    // Answers at once.
+    // Gives the books at once.
     fun findNow(query: String): List<Book> {
         val words = query.trim().lowercase()
         if (words.isEmpty()) {

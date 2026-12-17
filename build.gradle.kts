@@ -71,6 +71,14 @@ tasks.register("jumpToStep") {
         git("restore", "--source=$tag", "--staged", "--worktree", "--", ".")
         git("reset", "--quiet")
         kept.forEach { (path, bytes) -> dir.resolve(path).writeBytes(bytes) }
+
+        // from lecture 7 on, the line for your key of Google Books; a line that is there stays, with your key
+        val properties = dir.resolve("local.properties")
+        val text = if (properties.isFile) properties.readText() else ""
+        if (n >= 7 && !Regex("(?m)^googleBooksKey\\s*=").containsMatchIn(text)) {
+            val gap = if (text.isEmpty() || text.endsWith("\n")) "" else "\n"
+            properties.appendText("${gap}googleBooksKey=\n")
+        }
         println("Done: the code of $tag is in place.")
         if (kept.isNotEmpty()) {
             println("Your own files stay: ${kept.keys.joinToString { it.substringAfterLast('/') }}.")

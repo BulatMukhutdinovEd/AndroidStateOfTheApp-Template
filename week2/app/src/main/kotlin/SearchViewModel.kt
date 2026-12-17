@@ -1,9 +1,13 @@
 package com.stateoftheapp.shelf
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 // TODO(step 7): keep the query in a SavedStateHandle, so that it survives the end of the process;
 //  a ViewModel made with a query searches again at once.
