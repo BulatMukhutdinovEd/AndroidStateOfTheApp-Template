@@ -3,7 +3,7 @@ package com.stateoftheapp.shelf
 import java.io.IOException
 import kotlinx.coroutines.delay
 
-// A fake source of books for today: the real search of Open Library comes with the network.
+// A fake source of books for today: the real search on the internet comes later.
 object FakeBookSource {
 
     // Answers at once.
