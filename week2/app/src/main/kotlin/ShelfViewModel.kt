@@ -11,14 +11,16 @@ import kotlinx.coroutines.launch
 // shelfRepository: the shelf of the app, from AppContainer.
 class ShelfViewModel(private val shelfRepository: ShelfRepository) : ViewModel() {
 
-    // TODO(step 6): Make ShelfViewModel work with the new ShelfRepository.
-    //  books of ShelfRepository is a Flow now: make a StateFlow of it.
-    //  It starts with an empty list.
-    //  remove of ShelfRepository is a suspend function now: call it in a coroutine.
-    //  Look at: shelf of SearchViewModel, load of BookViewModel.
     val books: StateFlow<List<ShelfBook>> = shelfRepository.books
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList(),
+        )
 
     fun remove(book: ShelfBook) {
-        shelfRepository.remove(book.id)
+        viewModelScope.launch {
+            shelfRepository.remove(book.id)
+        }
     }
 }
