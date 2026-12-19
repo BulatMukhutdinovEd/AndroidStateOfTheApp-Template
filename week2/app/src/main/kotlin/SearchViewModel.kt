@@ -31,10 +31,14 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
     )
     val query: StateFlow<String> = _query.asStateFlow()
 
+    // How many times the reader tapped Try again.
+    private val retries = MutableStateFlow(0)
+
     // What the screen shows: made from the text of the field.
     val uiState: StateFlow<SearchUiState> = _query
         .debounce(300)
         .distinctUntilChanged()
+        .combine(retries) { text, _ -> text }
         .flatMapLatest { text -> searchFor(text) }
         .stateIn(
             scope = viewModelScope,
@@ -63,18 +67,9 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
         _query.value = ""
     }
 
-    // TODO(step 7): Make Try again search once more.
-    //  Above uiState, add a private MutableStateFlow of Int with the name retries. It starts at 0;
-    //  tryAgain() adds 1 to its value.
-    //  In uiState, after distinctUntilChanged(), combine the text with retries:
-    //  the result is the text.
-    //  Hint: a.combine(b) { x, y -> … } emits a value each time a or b emits one:
-    //  its block makes this value from the last value of a and the last value of b.
-    //  Done when: turn airplane mode on, search hobbit, turn airplane mode off, tap Try again:
-    //  the books come.
-
     // Try again of an error screen: the same search once more.
     fun tryAgain() {
+        retries.value = retries.value + 1
     }
 
     fun save(book: Book) {
