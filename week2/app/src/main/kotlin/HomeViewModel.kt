@@ -10,6 +10,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
+// TODO(step 11): Give HomeViewModel its books through BookRepository.
+//  HomeViewModel gets a private property bookRepository: BookRepository in its constructor.
+//  In loadRow, replace GoogleBooks.api.volumes(…), map and filter with bookRepository.search(…).
+//  In HomeScreen.kt, add the parameter container and a factory
+//  that makes HomeViewModel with the bookRepository of the container.
+//  Look at: ShelfViewModel and ShelfScreen.
+//  Done when: Home shows its 2 rows of books as before.
 class HomeViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())

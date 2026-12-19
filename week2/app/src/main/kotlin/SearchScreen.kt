@@ -18,13 +18,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
     onBook: (String) -> Unit = {},
-    viewModel: SearchViewModel = viewModel(),
+    container: AppContainer = appContainer(),
+    // SearchViewModel needs the shelf, so we say how to make it:
+    // savedState as before, and the shelf from the container of the app.
+    viewModel: SearchViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                SearchViewModel(
+                    savedState = createSavedStateHandle(),
+                    shelfRepository = container.shelfRepository,
+                )
+            }
+        },
+    ),
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
