@@ -3,14 +3,10 @@ package com.stateoftheapp.shelf
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
-// A book on the shelf of the reader.
-// TODO(step 1): Make ShelfBook a table of the database.
-//  The name of the table is book, and id is its primary key.
-//  Hint: @Entity(tableName = "…") stands above the class,
-//  @PrimaryKey stands before the property of the primary key.
-//  Done when: the project builds.
+// A book on the shelf of the reader: a row of the table book.
+@Entity(tableName = "book")
 data class ShelfBook(
-    val id: String,
+    @PrimaryKey val id: String,
     val title: String,
     val author: String,
     val year: Int?,
