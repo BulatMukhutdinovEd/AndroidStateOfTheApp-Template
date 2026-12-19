@@ -33,14 +33,6 @@ class MainActivity : ComponentActivity() {
 // The screens of Shelf and the way between them.
 @Composable
 fun ShelfApp() {
-    // TODO(step 10): Give each entry its own ViewModels.
-    //  Copy these lines into NavDisplay(…) and remove the // of each:
-    //  entryDecorators = listOf(
-    //      rememberSaveableStateHolderNavEntryDecorator(),
-    //      rememberViewModelStoreNavEntryDecorator(),
-    //  ),
-    //  Done when: open a book, go back, open another book: the screen shows the other book.
-
     // TODO(step 11): Keep the back stack over a configuration change and the death of the process:
     //  make it with rememberNavBackStack(…) in place of remember { mutableStateListOf<NavKey>(…) }.
     //  Done when: open a book and turn the phone: the book stays.
@@ -64,6 +56,10 @@ fun ShelfApp() {
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
             entryProvider = entryProvider {
                 entry<HomeKey> {
                     HomeScreen(
