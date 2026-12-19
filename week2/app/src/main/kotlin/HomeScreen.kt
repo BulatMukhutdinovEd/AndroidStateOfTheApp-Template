@@ -16,7 +16,16 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onBook: (String) -> Unit = {},
-    viewModel: HomeViewModel = viewModel(),
+    container: AppContainer = appContainer(),
+    // HomeViewModel needs the books of Google Books, so we say how to make it:
+    // with the repository from the container.
+    viewModel: HomeViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                HomeViewModel(bookRepository = container.bookRepository)
+            }
+        },
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HomeContent(
