@@ -42,4 +42,11 @@
     <string name="about">About</string>
     <string name="more_by">More by %1$s</string>
     <string name="loading_book">Loading the book</string>
+    <string name="status_want">Want to read</string>
+    <string name="status_reading">Reading</string>
+    <string name="status_done">Done</string>
+    <string name="chosen">Chosen</string>
+    <string name="remove">Remove from shelf</string>
+    <string name="more_for">More for %1$s</string>
+    <string name="book_removed">%1$s removed</string>
 </resources>

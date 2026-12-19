@@ -1,13 +1,19 @@
 package com.stateoftheapp.shelf
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,23 +28,40 @@ fun BookScreen(
     onBack: () -> Unit,
     onBook: (String) -> Unit,
     modifier: Modifier = Modifier,
-    // BookViewModel needs the id, so we say how to make it:
+    container: AppContainer = appContainer(),
+    // BookViewModel needs the id and the shelf, so we say how to make it:
     // Android calls the code of initializer when it needs a new BookViewModel.
     viewModel: BookViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                BookViewModel(id)
+                BookViewModel(
+                    id = id,
+                    shelfRepository = container.shelfRepository,
+                )
             }
         },
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val removedBook by viewModel.removedBook.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    RemovedBookMessage(
+        book = removedBook,
+        snackbarHostState = snackbarHostState,
+        onUndo = { viewModel.undoRemove(it) },
+        onShown = { viewModel.removedBookShown() },
+    )
+
     BookContent(
         state = state,
         onBack = onBack,
         onBook = onBook,
         onRetry = { viewModel.load() },
         modifier = modifier,
+        onStatus = { viewModel.setStatus(it) },
+        onRemove = { viewModel.remove() },
+        snackbarHostState = snackbarHostState,
     )
 }
 
@@ -50,24 +73,43 @@ fun BookContent(
     onBook: (String) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onStatus: (ReadingStatus) -> Unit = {},
+    onRemove: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    Column(
-        modifier
-            .fillMaxSize()
-            // its own background: during the Back gesture the screen under this one shows around it
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        BackButton(onBack)
-        when (state) {
-            is BookUiState.Loading -> BookSkeleton()
-            is BookUiState.Content -> {
-                BookHero(state.book)
-                About(state.book)
-                MoreBy(state.book.author, state.moreByAuthor, onBook)
+    // Scaffold has its own background:
+    // during the Back gesture the screen under this one shows around it
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        Column(
+            Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                BackButton(onBack)
+                // only a book of the shelf has the button that removes it
+                if (state is BookUiState.Content && state.status != null) {
+                    RemoveButton(state.book.title, onRemove)
+                }
             }
-            is BookUiState.NoConnection -> NoConnectionMessage(onRetry)
-            is BookUiState.ServerError -> ServerErrorMessage(onRetry)
+            when (state) {
+                is BookUiState.Loading -> BookSkeleton()
+                is BookUiState.Content -> {
+                    BookHero(state.book)
+                    StatusGroup(state.status, onStatus)
+                    About(state.book)
+                    MoreBy(state.book.author, state.moreByAuthor, onBook)
+                }
+                is BookUiState.NoConnection -> NoConnectionMessage(onRetry)
+                is BookUiState.ServerError -> ServerErrorMessage(onRetry)
+            }
         }
     }
 }

@@ -17,15 +17,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,12 +65,24 @@ fun ShelfScreen(
     ),
 ) {
     val books by viewModel.books.collectAsStateWithLifecycle()
+    val removedBook by viewModel.removedBook.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    RemovedBookMessage(
+        book = removedBook,
+        snackbarHostState = snackbarHostState,
+        onUndo = { viewModel.undoRemove(it) },
+        onShown = { viewModel.removedBookShown() },
+    )
+
     ShelfContent(
         books = books,
         onBook = onBook,
+        onStatus = { book, status -> viewModel.setStatus(book, status) },
         onRemove = { viewModel.remove(it) },
         onSearch = onSearch,
         modifier = modifier,
+        snackbarHostState = snackbarHostState,
     )
 }
 
@@ -73,49 +91,59 @@ fun ShelfScreen(
 fun ShelfContent(
     books: List<ShelfBook>,
     onBook: (String) -> Unit,
+    onStatus: (ShelfBook, ReadingStatus) -> Unit,
     onRemove: (ShelfBook) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    Column(
-        modifier
-            .fillMaxSize()
-            // its own background: during the Back gesture the screen under this one shows around it
-            .background(MaterialTheme.colorScheme.background),
-    ) {
-        Text(
-            text = stringResource(R.string.shelf_title),
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier
-                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)
-                .semantics { heading() },
-        )
-        if (books.isEmpty()) {
-            EmptyShelf(onSearch)
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                itemsIndexed(books, key = { _, book -> book.id }) { index, book ->
-                    ShelfRow(
-                        book = book,
-                        onClick = { onBook(book.id) },
-                        onRemove = { onRemove(book) },
-                        modifier = Modifier.clip(groupShape(index, books.size)),
-                    )
+    // Scaffold has its own background:
+    // during the Back gesture the screen under this one shows around it
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        Column(
+            Modifier
+                .padding(innerPadding)
+                .fillMaxSize(),
+        ) {
+            Text(
+                text = stringResource(R.string.shelf_title),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)
+                    .semantics { heading() },
+            )
+            if (books.isEmpty()) {
+                EmptyShelf(onSearch)
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    itemsIndexed(books, key = { _, book -> book.id }) { index, book ->
+                        ShelfRow(
+                            book = book,
+                            onClick = { onBook(book.id) },
+                            onStatus = { status -> onStatus(book, status) },
+                            onRemove = { onRemove(book) },
+                            modifier = Modifier.clip(groupShape(index, books.size)),
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-// One book of the shelf: its cover, its title and its author, and the button that removes it.
+// One book of the shelf: its cover, title, author and status, and the button of its menu.
 @Composable
 private fun ShelfRow(
     book: ShelfBook,
     onClick: () -> Unit,
+    onStatus: (ReadingStatus) -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -137,17 +165,31 @@ private fun ShelfRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = listOfNotNull(book.author.ifEmpty { null }, book.year).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (book.author.isNotEmpty()) {
+                Text(
+                    text = book.author,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            StatusLabel(book.status)
         }
-        IconButton(onClick = onRemove) {
-            Icon(
-                imageVector = Icons.Filled.Delete,
-                contentDescription = stringResource(R.string.remove_from_shelf, book.title),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        // the menu opens at its button, so they stand in one Box
+        Box {
+            var menuOpen by remember { mutableStateOf(false) }
+            IconButton(onClick = { menuOpen = true }) {
+                Icon(
+                    imageVector = Icons.Filled.MoreVert,
+                    contentDescription = stringResource(R.string.more_for, book.title),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            BookMenu(
+                expanded = menuOpen,
+                status = book.status,
+                onStatus = onStatus,
+                onRemove = onRemove,
+                onDismiss = { menuOpen = false },
             )
         }
     }
