@@ -12,12 +12,9 @@ import kotlinx.coroutines.flow.map
 // debounce is still a preview in Kotlin: @OptIn allows it.
 @OptIn(FlowPreview::class)
 suspend fun main() {
-    // TODO 2: Search only when the reader stops typing: wait for 300 ms with no new text,
-    //  then skip a text that is the same as the text before it.
-    //  Hint: debounce(…) lets a value pass only after a pause of this many milliseconds;
-    //  distinctUntilChanged() skips a value that is equal to the value before it.
-    //  Done when: the output has 2 lines: Search for hob, then Search for hobbit.
     typing()
+        .debounce(300)
+        .distinctUntilChanged()
         .filter { text -> text.length >= 3 }
         .map { text -> "Search for $text" }
         .collect { line ->
