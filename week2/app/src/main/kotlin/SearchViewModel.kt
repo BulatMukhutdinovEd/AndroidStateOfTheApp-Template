@@ -90,21 +90,18 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
         _savedBook.value = null
     }
 
-    // TODO(step 6): Keep the books on the screen while the next search runs.
-    //  In searchFor(text): when the state on the screen is Content,
-    //  emit its copy with updating = true in place of Loading.
-    //  Hint: uiState.value is the state on the screen now. Put it into a val first:
-    //  after a check of this val with is, Kotlin knows its type.
-    //  Done when: search tolkien, then add a space and hobbit: the books of tolkien stay,
-    //  with a thin bar under the field, until the new books come.
-
     // One search in Google Books, as a flow of its states:
-    // Loading while it runs, then the state with its books, or with what went wrong.
+    // what the screen shows while it runs, then the state with its books, or with what went wrong.
     private fun searchFor(text: String): Flow<SearchUiState> = flow {
         if (text.isBlank()) {
             emit(SearchUiState.Start)
         } else {
-            emit(SearchUiState.Loading)
+            val shown = uiState.value
+            if (shown is SearchUiState.Content) {
+                emit(shown.copy(updating = true))
+            } else {
+                emit(SearchUiState.Loading)
+            }
             val state = try {
                 val response = GoogleBooks.api.volumes(
                     query = text,
