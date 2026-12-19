@@ -31,12 +31,10 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
     )
     val query: StateFlow<String> = _query.asStateFlow()
 
-    // TODO(step 5): Search only when the reader stops typing: before flatMapLatest, wait for 300 ms
-    //  with no new text, then skip a text that is the same as the text before it.
-    //  Done when: type tolkien fast: Logcat shows 1 request.
-
     // What the screen shows: made from the text of the field.
     val uiState: StateFlow<SearchUiState> = _query
+        .debounce(300)
+        .distinctUntilChanged()
         .flatMapLatest { text -> searchFor(text) }
         .stateIn(
             scope = viewModelScope,
