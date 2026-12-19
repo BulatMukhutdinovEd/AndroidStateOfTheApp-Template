@@ -35,5 +35,9 @@ class ShelfRepository(private val dao: ShelfDao) {
     // A book that is not on the shelf comes to it first.
     suspend fun setStatus(book: Book, status: ReadingStatus) {
         add(book)
+        dao.setStatus(
+            id = book.id,
+            status = status,
+        )
     }
 }
