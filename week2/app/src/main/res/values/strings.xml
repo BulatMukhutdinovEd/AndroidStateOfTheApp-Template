@@ -24,6 +24,7 @@
     <string name="server_error_text">The problem is on their side, not on your phone. Try again in a minute.</string>
     <string name="tab_home">Home</string>
     <string name="tab_search">Search</string>
+    <string name="tab_shelf">Shelf</string>
     <string name="home_title">A story for every mood</string>
     <string name="fantasy">Fantasy</string>
     <string name="science_fiction">Science fiction</string>
@@ -32,4 +33,13 @@
     <string name="loading_row">Loading %1$s</string>
     <string name="book_on_shelf">%1$s is on your shelf</string>
     <string name="undo">Undo</string>
+    <string name="shelf_title">My shelf</string>
+    <string name="shelf_empty">Your shelf is empty</string>
+    <string name="shelf_empty_text">Find a book in Search and tap + next to it.</string>
+    <string name="search_books">Search books</string>
+    <string name="remove_from_shelf">Remove %1$s from shelf</string>
+    <string name="back">Back</string>
+    <string name="about">About</string>
+    <string name="more_by">More by %1$s</string>
+    <string name="loading_book">Loading the book</string>
 </resources>

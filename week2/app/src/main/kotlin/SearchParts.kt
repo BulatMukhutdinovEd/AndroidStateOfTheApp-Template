@@ -1,6 +1,7 @@
 package com.stateoftheapp.shelf
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +77,6 @@ private val suggestions = listOf("tolkien", "jane austen", "space")
 fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
-    onSearch: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,10 +104,8 @@ fun SearchField(
         ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(
-            onSearch = {
-                keyboard?.hide()
-                onSearch()
-            },
+            // the books come as the reader types, so the Search key only hides the keyboard
+            onSearch = { keyboard?.hide() },
         ),
     )
 }
@@ -178,6 +176,7 @@ fun BookList(
     books: List<Book>,
     shelf: Set<String>,
     onSave: (Book) -> Unit,
+    onBook: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -193,6 +192,7 @@ fun BookList(
                 book = book,
                 saved = book.id in shelf,
                 onSave = { onSave(book) },
+                onClick = { onBook(book.id) },
                 shape = groupShape(index, books.size),
             )
         }
@@ -204,6 +204,7 @@ fun BookRow(
     book: Book,
     saved: Boolean,
     onSave: () -> Unit,
+    onClick: () -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
@@ -212,6 +213,7 @@ fun BookRow(
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .clickable(onClick = onClick)
             .padding(start = 10.dp, top = 10.dp, end = 12.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -450,7 +452,7 @@ private fun Message(
 }
 
 // The rows of a list as one group: round corners at its top and its bottom only.
-private fun groupShape(index: Int, count: Int): Shape {
+fun groupShape(index: Int, count: Int): Shape {
     val big = 24.dp
     val small = 6.dp
     val top = if (index == 0) big else small
@@ -459,7 +461,7 @@ private fun groupShape(index: Int, count: Int): Shape {
 }
 
 // A circle with 9 soft waves on its edge, as in the design.
-private val CookieShape = GenericShape { size, _ ->
+val CookieShape = GenericShape { size, _ ->
     val center = min(size.width, size.height) / 2f
     val steps = 180
     for (step in 0..steps) {
