@@ -18,4 +18,7 @@ class AppContainer(context: Context) {
 
     // The shelf of the reader.
     val shelfRepository = ShelfRepository(dao = database.shelfDao())
+
+    // The books of Google Books.
+    val bookRepository = BookRepository(api = GoogleBooks.api)
 }
