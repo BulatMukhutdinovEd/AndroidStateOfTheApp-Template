@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -33,10 +32,7 @@ class MainActivity : ComponentActivity() {
 // The screens of Shelf and the way between them.
 @Composable
 fun ShelfApp() {
-    // TODO(step 11): Keep the back stack over a configuration change and the death of the process:
-    //  make it with rememberNavBackStack(…) in place of remember { mutableStateListOf<NavKey>(…) }.
-    //  Done when: open a book and turn the phone: the book stays.
-    val backStack = remember { mutableStateListOf<NavKey>(HomeKey) }
+    val backStack = rememberNavBackStack(HomeKey)
     Scaffold(
         bottomBar = {
             if (backStack.last() !is BookKey) {
