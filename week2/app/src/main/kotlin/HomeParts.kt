@@ -1,6 +1,7 @@
 package com.stateoftheapp.shelf
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +76,7 @@ fun RowTitle(title: String, modifier: Modifier = Modifier) {
 // The books of fantasy in a carousel: the 1st item large, the next ones smaller.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FantasyCarousel(books: List<Book>, modifier: Modifier = Modifier) {
+fun FantasyCarousel(books: List<Book>, onBook: (String) -> Unit, modifier: Modifier = Modifier) {
     HorizontalMultiBrowseCarousel(
         state = rememberCarouselState { books.size },
         preferredItemWidth = 220.dp,
@@ -91,6 +92,7 @@ fun FantasyCarousel(books: List<Book>, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxSize()
                 .maskClip(MaterialTheme.shapes.extraLarge)
+                .clickable { onBook(book.id) }
                 .semantics { contentDescription = book.title },
         )
     }
@@ -98,14 +100,18 @@ fun FantasyCarousel(books: List<Book>, modifier: Modifier = Modifier) {
 
 // The books of science fiction in a row: a cover and the title under it.
 @Composable
-fun CoverRow(books: List<Book>, modifier: Modifier = Modifier) {
+fun CoverRow(books: List<Book>, onBook: (String) -> Unit, modifier: Modifier = Modifier) {
     LazyRow(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(books, key = { it.id }) { book ->
-            Column(Modifier.width(112.dp)) {
+            Column(
+                Modifier
+                    .width(112.dp)
+                    .clickable { onBook(book.id) }
+            ) {
                 BookCover(book, Modifier.size(width = 112.dp, height = 160.dp))
                 Spacer(Modifier.height(8.dp))
                 Text(

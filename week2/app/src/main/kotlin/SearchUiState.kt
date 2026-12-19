@@ -9,7 +9,11 @@ sealed interface SearchUiState {
     object Loading : SearchUiState
 
     // The books that the search found.
-    data class Content(val books: List<Book>) : SearchUiState
+    // updating: the next search runs, and these books stay on the screen.
+    data class Content(
+        val books: List<Book>,
+        val updating: Boolean = false,
+    ) : SearchUiState
 
     // The search found no book for the query.
     data class Empty(val query: String) : SearchUiState

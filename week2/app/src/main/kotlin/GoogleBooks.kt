@@ -12,6 +12,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 // The web service of Google Books: the address that each request starts with.
@@ -27,6 +28,13 @@ interface GoogleBooksApi {
         @Query("q") query: String,
         @Query("maxResults") limit: Int,
     ): VolumesResponse
+
+    // One book by its id: GET volumes/zyTCAlFPjgYC
+    // {id} in the address is the place of the parameter with @Path("id").
+    @GET("volumes/{id}")
+    suspend fun volume(
+        @Path("id") id: String,
+    ): Volume
 }
 
 // The response of volumes, with only the keys we need. No books: the response has no key items.
@@ -50,6 +58,8 @@ data class VolumeInfo(
     // "1937", "1937-09" or "1937-09-21"
     val publishedDate: String? = null,
     val imageLinks: ImageLinks? = null,
+    // What the book is about. One book by its id has it as HTML: <p>, <i>, <b>.
+    val description: String = "",
 )
 
 @Serializable
@@ -65,6 +75,7 @@ fun Volume.toBook(): Book {
         author = volumeInfo.authors.firstOrNull() ?: "",
         year = volumeInfo.publishedDate?.take(4)?.toIntOrNull(),
         coverUrl = coverUrl(volumeInfo.imageLinks?.thumbnail),
+        description = volumeInfo.description,
     )
 }
 

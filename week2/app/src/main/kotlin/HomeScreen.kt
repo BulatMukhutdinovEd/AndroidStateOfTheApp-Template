@@ -13,12 +13,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    onBook: (String) -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HomeContent(
         state = state,
         onRetry = { viewModel.load() },
+        onBook = onBook,
         modifier = modifier,
     )
 }
@@ -29,6 +31,7 @@ fun HomeContent(
     state: HomeUiState,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onBook: (String) -> Unit = {},
 ) {
     Column(modifier.verticalScroll(rememberScrollState())) {
         HomeHeader()
@@ -36,14 +39,14 @@ fun HomeContent(
         RowTitle(fantasy)
         when (val row = state.fantasy) {
             is RowState.Loading -> CarouselSkeleton(fantasy)
-            is RowState.Books -> FantasyCarousel(row.books)
+            is RowState.Books -> FantasyCarousel(row.books, onBook)
             is RowState.Failed -> RowFailed(fantasy, onRetry)
         }
         val scienceFiction = stringResource(R.string.science_fiction)
         RowTitle(scienceFiction)
         when (val row = state.scienceFiction) {
             is RowState.Loading -> CoverRowSkeleton(scienceFiction)
-            is RowState.Books -> CoverRow(row.books)
+            is RowState.Books -> CoverRow(row.books, onBook)
             is RowState.Failed -> RowFailed(scienceFiction, onRetry)
         }
     }

@@ -1,7 +1,11 @@
 package com.stateoftheapp.shelf
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -19,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
+    onBook: (String) -> Unit = {},
     viewModel: SearchViewModel = viewModel(),
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -48,11 +53,12 @@ fun SearchScreen(
         query = query,
         state = state,
         onQueryChange = { viewModel.onQueryChange(it) },
-        onSearch = { viewModel.search() },
         onClear = { viewModel.clear() },
+        onRetry = { viewModel.tryAgain() },
         modifier = modifier,
         shelf = shelf,
         onSave = { viewModel.save(it) },
+        onBook = onBook,
         snackbarHostState = snackbarHostState,
     )
 }
@@ -63,11 +69,12 @@ fun SearchContent(
     query: String,
     state: SearchUiState,
     onQueryChange: (String) -> Unit,
-    onSearch: () -> Unit,
     onClear: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     shelf: Set<String> = emptySet(),
     onSave: (Book) -> Unit = {},
+    onBook: (String) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
@@ -78,21 +85,27 @@ fun SearchContent(
             SearchField(
                 query = query,
                 onQueryChange = onQueryChange,
-                onSearch = onSearch,
                 onClear = onClear,
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
             )
-            val onPick = { text: String ->
-                onQueryChange(text)
-                onSearch()
+            // a thin bar under the field: the next search runs, and the books stay on the screen
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .height(10.dp)
+            ) {
+                if (state is SearchUiState.Content && state.updating) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
             }
             when (state) {
-                is SearchUiState.Start -> StartSuggestions(onPick)
+                is SearchUiState.Start -> StartSuggestions(onPick = onQueryChange)
                 is SearchUiState.Loading -> LoadingList()
-                is SearchUiState.Content -> BookList(state.books, shelf, onSave)
-                is SearchUiState.Empty -> NothingFound(state.query, onClear, onPick)
-                is SearchUiState.NoConnection -> NoConnectionMessage(onRetry = onSearch)
-                is SearchUiState.ServerError -> ServerErrorMessage(onRetry = onSearch)
+                is SearchUiState.Content -> BookList(state.books, shelf, onSave, onBook)
+                is SearchUiState.Empty -> NothingFound(state.query, onClear, onPick = onQueryChange)
+                is SearchUiState.NoConnection -> NoConnectionMessage(onRetry)
+                is SearchUiState.ServerError -> ServerErrorMessage(onRetry)
             }
         }
     }
