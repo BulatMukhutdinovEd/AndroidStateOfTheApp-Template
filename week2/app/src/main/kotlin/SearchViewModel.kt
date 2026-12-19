@@ -18,11 +18,16 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
 // flatMapLatest and debounce are still experimental in Kotlin: @OptIn allows them.
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
+// shelfRepository: the shelf of the app, from AppContainer.
+class SearchViewModel(
+    savedState: SavedStateHandle,
+    private val shelfRepository: ShelfRepository,
+) : ViewModel() {
 
     // The text of the search field; it survives the death of the process.
     private val _query = savedState.getMutableStateFlow(
@@ -47,7 +52,7 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
         )
 
     // The ids of the books on the shelf, for the marks of the list.
-    val shelf: StateFlow<Set<String>> = Shelf.books
+    val shelf: StateFlow<Set<String>> = shelfRepository.books
         .map { books -> books.map { it.id }.toSet() }
         .stateIn(
             scope = viewModelScope,
@@ -72,13 +77,18 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
         retries.value = retries.value + 1
     }
 
+    // TODO(step 6): Make SearchViewModel work with the new ShelfRepository.
+    //  add and remove of ShelfRepository are suspend functions now: call each one in a coroutine.
+    //  Look at: load of BookViewModel.
+    //  Done when: save 2 books, close the app in Overview and open it again:
+    //  the 2 books are on the shelf.
     fun save(book: Book) {
-        Shelf.add(book)
+        shelfRepository.add(book)
         _savedBook.value = book
     }
 
     fun undo(book: Book) {
-        Shelf.remove(book.id)
+        shelfRepository.remove(book.id)
     }
 
     fun savedBookShown() {

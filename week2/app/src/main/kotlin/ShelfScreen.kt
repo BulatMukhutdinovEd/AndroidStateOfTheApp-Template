@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 
 // The Shelf screen: the books that the reader saved.
 // onBook: a tap on a book, with its id. onSearch: a tap on the button Search books.
@@ -46,7 +48,15 @@ fun ShelfScreen(
     modifier: Modifier = Modifier,
     onBook: (String) -> Unit = {},
     onSearch: () -> Unit = {},
-    viewModel: ShelfViewModel = viewModel(),
+    container: AppContainer = appContainer(),
+    // ShelfViewModel needs the shelf, so we say how to make it: with the shelf from the container.
+    viewModel: ShelfViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                ShelfViewModel(shelfRepository = container.shelfRepository)
+            }
+        },
+    ),
 ) {
     val books by viewModel.books.collectAsStateWithLifecycle()
     ShelfContent(
@@ -61,9 +71,9 @@ fun ShelfScreen(
 // The screen as it looks: it shows what it gets and passes its events up.
 @Composable
 fun ShelfContent(
-    books: List<Book>,
+    books: List<ShelfBook>,
     onBook: (String) -> Unit,
-    onRemove: (Book) -> Unit,
+    onRemove: (ShelfBook) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,7 +114,7 @@ fun ShelfContent(
 // One book of the shelf: its cover, its title and its author, and the button that removes it.
 @Composable
 private fun ShelfRow(
-    book: Book,
+    book: ShelfBook,
     onClick: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
@@ -118,7 +128,7 @@ private fun ShelfRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        BookCover(book, Modifier.size(width = 52.dp, height = 76.dp))
+        BookCover(book.toBook(), Modifier.size(width = 52.dp, height = 76.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = book.title,

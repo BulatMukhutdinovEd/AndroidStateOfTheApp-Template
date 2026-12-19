@@ -5,6 +5,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     // JSON into Kotlin classes: @Serializable
     alias(libs.plugins.kotlin.serialization)
+    // Room writes a part of its code for us: KSP runs this at each build
+    alias(libs.plugins.ksp)
+    // Room keeps a file for each version of the database in the folder schemas
+    alias(libs.plugins.androidx.room3)
 }
 
 // Your key of Google Books: the line googleBooksKey=… in the file local.properties of the project.
@@ -18,7 +22,7 @@ val booksKey = localProperties.getProperty("googleBooksKey", "")
 
 android {
     namespace = "com.stateoftheapp.shelf"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.stateoftheapp.shelf"
@@ -38,6 +42,10 @@ android {
 
 kotlin {
     jvmToolchain(21)
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
@@ -64,6 +72,11 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    // A database on the phone: Room, and the code that KSP writes for it
+    implementation(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler)
+    // Small settings on the phone: DataStore
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

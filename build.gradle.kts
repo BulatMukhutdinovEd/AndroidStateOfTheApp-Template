@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.androidx.room3) apply false
 }
 
 // "LN: Step M" (the Run configurations in .run/, a folder for each lecture): if you fall behind, this saves your work

@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.stateoftheapp.tripsplit"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.stateoftheapp.tripsplit"

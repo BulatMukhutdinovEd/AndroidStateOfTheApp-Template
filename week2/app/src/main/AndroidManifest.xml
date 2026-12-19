@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".ShelfApplication"
         android:label="Shelf"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
