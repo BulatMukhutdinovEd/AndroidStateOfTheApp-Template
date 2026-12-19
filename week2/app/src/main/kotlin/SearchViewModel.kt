@@ -37,7 +37,7 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
 
     // What the screen shows: made from the text of the field.
     val uiState: StateFlow<SearchUiState> = _query
-        .map { text -> searchFor(text) }
+        .flatMapLatest { text -> searchFor(text) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -92,13 +92,6 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
         _savedBook.value = null
     }
 
-    // TODO(step 4): Make searchFor(text) return all the states of one search as a flow.
-    //  Make it a function that returns Flow<SearchUiState>, with its body inside flow { … }.
-    //  In this flow, for a blank text emit SearchUiState.Start.
-    //  For any other text, emit SearchUiState.Loading, then the state of the request.
-    //  In uiState, replace map with flatMapLatest.
-    //  Done when: type tolkien: grey rows show, then the books.
-
     // TODO(step 6): Keep the books on the screen while the next search runs.
     //  In searchFor(text): when the state on the screen is Content,
     //  emit its copy with updating = true in place of Loading.
@@ -107,28 +100,32 @@ class SearchViewModel(savedState: SavedStateHandle) : ViewModel() {
     //  Done when: search tolkien, then add a space and hobbit: the books of tolkien stay,
     //  with a thin bar under the field, until the new books come.
 
-    // One search in Google Books: the state with its books, or with what went wrong.
-    private suspend fun searchFor(text: String): SearchUiState {
+    // One search in Google Books, as a flow of its states:
+    // Loading while it runs, then the state with its books, or with what went wrong.
+    private fun searchFor(text: String): Flow<SearchUiState> = flow {
         if (text.isBlank()) {
-            return SearchUiState.Start
-        }
-        return try {
-            val response = GoogleBooks.api.volumes(
-                query = text,
-                limit = 20,
-            )
-            val books = response.items
-                .map { it.toBook() }
-                .filter { it.title.isNotEmpty() }
-            if (books.isEmpty()) {
-                SearchUiState.Empty(text)
-            } else {
-                SearchUiState.Content(books)
+            emit(SearchUiState.Start)
+        } else {
+            emit(SearchUiState.Loading)
+            val state = try {
+                val response = GoogleBooks.api.volumes(
+                    query = text,
+                    limit = 20,
+                )
+                val books = response.items
+                    .map { it.toBook() }
+                    .filter { it.title.isNotEmpty() }
+                if (books.isEmpty()) {
+                    SearchUiState.Empty(text)
+                } else {
+                    SearchUiState.Content(books)
+                }
+            } catch (e: IOException) {
+                SearchUiState.NoConnection
+            } catch (e: HttpException) {
+                SearchUiState.ServerError
             }
-        } catch (e: IOException) {
-            SearchUiState.NoConnection
-        } catch (e: HttpException) {
-            SearchUiState.ServerError
+            emit(state)
         }
     }
 }
