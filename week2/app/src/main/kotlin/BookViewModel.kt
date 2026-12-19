@@ -4,16 +4,43 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
 // The ViewModel of the Book screen. id: the id of the book that the screen shows.
-class BookViewModel(private val id: String) : ViewModel() {
+// shelfRepository: the shelf of the app, from AppContainer.
+class BookViewModel(
+    private val id: String,
+    private val shelfRepository: ShelfRepository,
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<BookUiState>(BookUiState.Loading)
-    val uiState: StateFlow<BookUiState> = _uiState.asStateFlow()
+    // The book as it came from Google Books.
+    private val loaded = MutableStateFlow<BookUiState>(BookUiState.Loading)
+
+    // What the screen shows: the loaded book with its status on the shelf.
+    val uiState: StateFlow<BookUiState> = loaded
+        .combine(shelfRepository.book(id)) { state, shelfBook ->
+            if (state is BookUiState.Content) {
+                state.copy(status = shelfBook?.status)
+            } else {
+                state
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = BookUiState.Loading,
+        )
+
+    // The book that the reader just removed; null: no message to show.
+    private val _removedBook = MutableStateFlow<ShelfBook?>(null)
+    val removedBook: StateFlow<ShelfBook?> = _removedBook.asStateFlow()
 
     init {
         load()
@@ -21,8 +48,8 @@ class BookViewModel(private val id: String) : ViewModel() {
 
     fun load() {
         viewModelScope.launch {
-            _uiState.value = BookUiState.Loading
-            _uiState.value = try {
+            loaded.value = BookUiState.Loading
+            loaded.value = try {
                 val book = GoogleBooks.api.volume(id).toBook()
                 BookUiState.Content(
                     book = book,
@@ -34,6 +61,36 @@ class BookViewModel(private val id: String) : ViewModel() {
                 BookUiState.ServerError
             }
         }
+    }
+
+    fun setStatus(status: ReadingStatus) {
+        val state = loaded.value
+        if (state is BookUiState.Content) {
+            viewModelScope.launch {
+                shelfRepository.setStatus(state.book, status)
+            }
+        }
+    }
+
+    fun remove() {
+        viewModelScope.launch {
+            // first(): the 1st value of the flow, the row of this book as it is now
+            val shelfBook = shelfRepository.book(id).first()
+            if (shelfBook != null) {
+                shelfRepository.remove(id)
+                _removedBook.value = shelfBook
+            }
+        }
+    }
+
+    fun undoRemove(book: ShelfBook) {
+        viewModelScope.launch {
+            shelfRepository.restore(book)
+        }
+    }
+
+    fun removedBookShown() {
+        _removedBook.value = null
     }
 
     // Other books of the same author.

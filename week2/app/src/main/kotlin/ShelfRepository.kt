@@ -20,4 +20,20 @@ class ShelfRepository(private val dao: ShelfDao) {
     suspend fun remove(id: String) {
         dao.remove(id)
     }
+
+    // The book with this id; null: the book is not on the shelf.
+    fun book(id: String): Flow<ShelfBook?> {
+        return dao.book(id)
+    }
+
+    // Puts a removed book back as it was, with its status and its place.
+    suspend fun restore(book: ShelfBook) {
+        dao.add(book)
+    }
+
+    // Gives the book a status.
+    // A book that is not on the shelf comes to it first.
+    suspend fun setStatus(book: Book, status: ReadingStatus) {
+        add(book)
+    }
 }

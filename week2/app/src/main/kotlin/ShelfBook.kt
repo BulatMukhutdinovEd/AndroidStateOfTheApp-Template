@@ -1,5 +1,6 @@
 package com.stateoftheapp.shelf
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
@@ -14,6 +15,8 @@ data class ShelfBook(
     val coverUrl: String?,
     // When the book came to the shelf: the milliseconds since the start of 1970.
     val addedAt: Long,
+    // A book comes to the shelf as Want to read.
+    val status: ReadingStatus = ReadingStatus.WANT,
 )
 
 // A book for the shelf, made from a book of the screens.

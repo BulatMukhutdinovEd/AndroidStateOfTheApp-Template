@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,22 @@ fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = stringResource(R.string.back),
+        )
+    }
+}
+
+// The button that takes the book off the shelf.
+@Composable
+fun RemoveButton(title: String, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalIconButton(
+        onClick = onRemove,
+        modifier = modifier
+            .padding(end = 12.dp, top = 8.dp)
+            .size(48.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Delete,
+            contentDescription = stringResource(R.string.remove_from_shelf, title),
         )
     }
 }
