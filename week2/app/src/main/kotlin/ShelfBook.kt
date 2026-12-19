@@ -16,6 +16,8 @@ data class ShelfBook(
     // When the book came to the shelf: the milliseconds since the start of 1970.
     val addedAt: Long,
     // A book comes to the shelf as Want to read.
+    // defaultValue: what the rows of version 1 get in this new column.
+    @ColumnInfo(defaultValue = "WANT")
     val status: ReadingStatus = ReadingStatus.WANT,
 )
 
