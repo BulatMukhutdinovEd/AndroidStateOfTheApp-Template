@@ -17,5 +17,5 @@ class AppContainer(context: Context) {
         .build()
 
     // The shelf of the reader.
-    val shelfRepository = ShelfRepository()
+    val shelfRepository = ShelfRepository(dao = database.shelfDao())
 }
