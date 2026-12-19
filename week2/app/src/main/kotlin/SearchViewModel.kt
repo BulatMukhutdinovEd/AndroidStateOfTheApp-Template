@@ -77,18 +77,17 @@ class SearchViewModel(
         retries.value = retries.value + 1
     }
 
-    // TODO(step 6): Make SearchViewModel work with the new ShelfRepository.
-    //  add and remove of ShelfRepository are suspend functions now: call each one in a coroutine.
-    //  Look at: load of BookViewModel.
-    //  Done when: save 2 books, close the app in Overview and open it again:
-    //  the 2 books are on the shelf.
     fun save(book: Book) {
-        shelfRepository.add(book)
+        viewModelScope.launch {
+            shelfRepository.add(book)
+        }
         _savedBook.value = book
     }
 
     fun undo(book: Book) {
-        shelfRepository.remove(book.id)
+        viewModelScope.launch {
+            shelfRepository.remove(book.id)
+        }
     }
 
     fun savedBookShown() {
