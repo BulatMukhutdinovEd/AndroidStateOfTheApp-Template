@@ -10,11 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 
 class MainActivity : ComponentActivity() {
@@ -32,58 +28,53 @@ class MainActivity : ComponentActivity() {
 // The screens of Shelf and the way between them.
 @Composable
 fun ShelfApp() {
-    val backStack = rememberNavBackStack(HomeKey)
+    val navigationState = rememberNavigationState(
+        startTab = HomeKey,
+        tabs = setOf(HomeKey, SearchKey, ShelfKey),
+    )
+    val navigator = remember { Navigator(navigationState) }
     Scaffold(
         bottomBar = {
-            if (backStack.last() !is BookKey) {
+            if (navigationState.current() !is BookKey) {
                 ShelfBar(
-                    selected = backStack.last(),
-                    onSelect = { key ->
-                        backStack.clear()
-                        backStack.add(key)
-                    },
+                    selected = navigationState.tab,
+                    onSelect = { key -> navigator.navigate(key) },
                 )
             }
         },
     ) { innerPadding ->
         NavDisplay(
-            backStack = backStack,
-            onBack = { backStack.removeLastOrNull() },
+            entries = navigationState.toEntries(
+                entryProvider = entryProvider {
+                    entry<HomeKey> {
+                        HomeScreen(
+                            onBook = { id -> navigator.navigate(BookKey(id)) },
+                        )
+                    }
+                    entry<SearchKey> {
+                        SearchScreen(
+                            onBook = { id -> navigator.navigate(BookKey(id)) },
+                        )
+                    }
+                    entry<ShelfKey> {
+                        ShelfScreen(
+                            onBook = { id -> navigator.navigate(BookKey(id)) },
+                            onSearch = { navigator.navigate(SearchKey) },
+                        )
+                    }
+                    entry<BookKey> { key ->
+                        BookScreen(
+                            id = key.id,
+                            onBack = { navigator.goBack() },
+                            onBook = { id -> navigator.navigate(BookKey(id)) },
+                        )
+                    }
+                },
+            ),
+            onBack = { navigator.goBack() },
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            entryProvider = entryProvider {
-                entry<HomeKey> {
-                    HomeScreen(
-                        onBook = { id -> backStack.add(BookKey(id)) },
-                    )
-                }
-                entry<SearchKey> {
-                    SearchScreen(
-                        onBook = { id -> backStack.add(BookKey(id)) },
-                    )
-                }
-                entry<ShelfKey> {
-                    ShelfScreen(
-                        onBook = { id -> backStack.add(BookKey(id)) },
-                        onSearch = {
-                            backStack.clear()
-                            backStack.add(SearchKey)
-                        },
-                    )
-                }
-                entry<BookKey> { key ->
-                    BookScreen(
-                        id = key.id,
-                        onBack = { backStack.removeLastOrNull() },
-                        onBook = { id -> backStack.add(BookKey(id)) },
-                    )
-                }
-            },
         )
     }
 }
