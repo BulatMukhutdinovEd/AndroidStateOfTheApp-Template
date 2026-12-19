@@ -8,12 +8,13 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 // context: the app, as Android gives it to us.
 class AppContainer(context: Context) {
 
-    // TODO(step 4): Build the database of the app, 1 time for the whole app.
-    //  Add a private property database: ShelfDatabase, made by the builder of Room.
-    //  The builder gets context and the name of the file of the database, "shelf.db".
-    //  Hint: the builder of Room, with AndroidSQLiteDriver() as its driver:
-    //  Room.databaseBuilder<…>(context = …, name = …).setDriver(…).build()
-    //  Done when: the project builds.
+    // The database of the app, in the file shelf.db on the phone.
+    private val database: ShelfDatabase = Room.databaseBuilder<ShelfDatabase>(
+        context = context,
+        name = "shelf.db",
+    )
+        .setDriver(AndroidSQLiteDriver())
+        .build()
 
     // The shelf of the reader.
     val shelfRepository = ShelfRepository()
