@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stateoftheapp.shelf.book.data.Book
 import com.stateoftheapp.shelf.book.data.BookRepository
+import com.stateoftheapp.shelf.book.data.toBook
 import com.stateoftheapp.shelf.shelf.data.ReadingStatus
 import com.stateoftheapp.shelf.shelf.data.ShelfBook
 import com.stateoftheapp.shelf.shelf.data.ShelfRepository
+import com.stateoftheapp.shelf.shelf.data.toBook
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,18 +29,50 @@ class BookViewModel(
     private val bookRepository: BookRepository,
 ) : ViewModel() {
 
-    // The book as it came from Google Books.
-    private val loaded = MutableStateFlow<BookUiState>(BookUiState.Loading)
+    // The book from Google Books; null: it has not come yet.
+    private val loadedBook = MutableStateFlow<Book?>(null)
 
-    // What the screen shows: the loaded book with its status on the shelf.
-    val uiState: StateFlow<BookUiState> = loaded
-        .combine(shelfRepository.book(id)) { state, shelfBook ->
-            if (state is BookUiState.Content) {
-                state.copy(status = shelfBook?.status)
-            } else {
-                state
+    // How the request of the book goes.
+    private val request = MutableStateFlow(BookRequest.RUNNING)
+
+    // Other books of the same author.
+    private val moreByAuthor = MutableStateFlow(emptyList<Book>())
+
+    // What the screen shows, made from 4 flows.
+    // TODO(step 4): Show the copy on the phone, not the book from the internet.
+    //  In combine, replace loadedBook with the flow of the copy of this book from bookRepository.
+    //  Make the book of the state from the copy.
+    //  Remove the property loadedBook, and its line in load().
+    //  Hint: toBook() makes a book from a copy.
+    //  Done when: with airplane mode off, open a book. Turn airplane mode on, close the app in Overview,
+    //  and open the same book again: the book is on the screen.
+
+    // TODO(step 5): Show a book of the shelf that has no copy.
+    //  When the copy is null, take the book from shelfBook, the row of the shelf.
+    //  Hint: ?. calls a function only when the value is not null, and ?: gives another value for null.
+    //  Done when: with airplane mode off, save a book with + in Search and do not open it.
+    //  Turn airplane mode on, open the book in the tab Shelf: its cover, title and author are on the screen.
+    val uiState: StateFlow<BookUiState> = combine(
+        loadedBook,
+        request,
+        moreByAuthor,
+        shelfRepository.book(id),
+    ) { book, request, moreByAuthor, shelfBook ->
+        if (book != null) {
+            BookUiState.Content(
+                book = book,
+                moreByAuthor = moreByAuthor,
+                status = shelfBook?.status,
+            )
+        } else {
+            when (request) {
+                BookRequest.RUNNING -> BookUiState.Loading
+                BookRequest.DONE -> BookUiState.Loading
+                BookRequest.NO_CONNECTION -> BookUiState.NoConnection
+                BookRequest.SERVER_ERROR -> BookUiState.ServerError
             }
         }
+    }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -53,25 +87,25 @@ class BookViewModel(
         load()
     }
 
+    // Asks Google Books for the book, then for other books of its author.
     fun load() {
         viewModelScope.launch {
-            loaded.value = BookUiState.Loading
-            loaded.value = try {
+            request.value = BookRequest.RUNNING
+            request.value = try {
                 val book = bookRepository.book(id)
-                BookUiState.Content(
-                    book = book,
-                    moreByAuthor = moreBy(book),
-                )
+                loadedBook.value = book
+                moreByAuthor.value = moreBy(book)
+                BookRequest.DONE
             } catch (e: IOException) {
-                BookUiState.NoConnection
+                BookRequest.NO_CONNECTION
             } catch (e: HttpException) {
-                BookUiState.ServerError
+                BookRequest.SERVER_ERROR
             }
         }
     }
 
     fun setStatus(status: ReadingStatus) {
-        val state = loaded.value
+        val state = uiState.value
         if (state is BookUiState.Content) {
             viewModelScope.launch {
                 shelfRepository.setStatus(state.book, status)
