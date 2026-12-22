@@ -24,7 +24,11 @@ class HomeViewModel(private val bookRepository: BookRepository) : ViewModel() {
 
     fun load() {
         viewModelScope.launch {
-            _uiState.value = HomeUiState()
+            // the copies come first: they are on the phone
+            _uiState.value = HomeUiState(
+                fantasy = savedRow("fantasy") ?: RowState.Loading,
+                scienceFiction = savedRow("science_fiction") ?: RowState.Loading,
+            )
             val fantasy = async { loadRow("fantasy") }
             val scienceFiction = async { loadRow("science_fiction") }
             _uiState.value = HomeUiState(
@@ -34,7 +38,7 @@ class HomeViewModel(private val bookRepository: BookRepository) : ViewModel() {
         }
     }
 
-    // One row: its books, or Failed. A failure stays inside its row.
+    // One row: its books, or its copy when the request fails. A failure stays inside its row.
     private suspend fun loadRow(subject: String): RowState {
         return try {
             val books = bookRepository.search(
@@ -43,9 +47,19 @@ class HomeViewModel(private val bookRepository: BookRepository) : ViewModel() {
             )
             RowState.Books(books)
         } catch (e: IOException) {
-            RowState.Failed
+            savedRow(subject) ?: RowState.Failed
         } catch (e: HttpException) {
-            RowState.Failed
+            savedRow(subject) ?: RowState.Failed
+        }
+    }
+
+    // The row from its copy on the phone; null: there is no copy.
+    private suspend fun savedRow(subject: String): RowState? {
+        val copy = bookRepository.searchCopy("subject:$subject")
+        return if (copy == null) {
+            null
+        } else {
+            RowState.Books(copy.books)
         }
     }
 }

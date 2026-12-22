@@ -77,6 +77,11 @@ class BookViewModel(
     fun load() {
         viewModelScope.launch {
             request.value = BookRequest.RUNNING
+            // the copy of More by first: it is on the phone
+            val copy = bookRepository.bookCopy(id).first()
+            if (copy != null) {
+                moreByAuthor.value = savedMoreBy(copy.toBook())
+            }
             request.value = try {
                 val book = bookRepository.book(id)
                 moreByAuthor.value = moreBy(book)
@@ -120,15 +125,26 @@ class BookViewModel(
     }
 
     // Other books of the same author.
-    // The search inauthor:"…" finds books by the name of their author.
     private suspend fun moreBy(book: Book): List<Book> {
         if (book.author.isEmpty()) {
             return emptyList()
         }
         val books = bookRepository.search(
-            query = "inauthor:\"${book.author}\"",
+            query = authorQuery(book),
             limit = 12,
         )
         return books.filter { it.id != book.id }
+    }
+
+    // The same books from their copy on the phone; an empty list: there is no copy.
+    private suspend fun savedMoreBy(book: Book): List<Book> {
+        val copy = bookRepository.searchCopy(authorQuery(book))
+        val books = copy?.books ?: emptyList()
+        return books.filter { it.id != book.id }
+    }
+
+    // The search inauthor:"…" finds books by the name of their author.
+    private fun authorQuery(book: Book): String {
+        return "inauthor:\"${book.author}\""
     }
 }

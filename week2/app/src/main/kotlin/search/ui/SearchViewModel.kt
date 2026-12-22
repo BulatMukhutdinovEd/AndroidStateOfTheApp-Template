@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stateoftheapp.shelf.book.data.Book
 import com.stateoftheapp.shelf.book.data.BookRepository
+import com.stateoftheapp.shelf.core.ui.CopyInfo
+import com.stateoftheapp.shelf.core.ui.CopyReason
 import com.stateoftheapp.shelf.shelf.data.ShelfRepository
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -98,6 +100,21 @@ class SearchViewModel(
     fun savedBookShown() {
         _savedBook.value = null
     }
+
+    // TODO(step 7): Show the copy of a search.
+    //  Before the request, read the copy of this text from bookRepository.
+    //  When there is a copy, emit its books as Content with updating = true;
+    //  when there is no copy, keep the 2 states that are there now.
+    //  In each catch: when there is a copy, return its books as Content, not the error.
+    //  Done when: with airplane mode off, search for tolkien. Turn airplane mode on, close the app in Overview,
+    //  then open it and search for tolkien again: the books are on the screen.
+
+    // TODO(step 8): Say why the screen shows a copy, and how old it is.
+    //  In each catch, the Content of the copy also gets copyInfo: the time of the copy and the reason,
+    //  NO_CONNECTION in the catch of IOException and SERVER_ERROR in the catch of HttpException.
+    //  Look at: CopyInfo in CopyParts.kt.
+    //  The banner itself is the other TODO(step 8), in SearchScreen.kt.
+    //  Done when: the project builds.
 
     // One search in Google Books, as a flow of its states:
     // what the screen shows while it runs, then the state with its books, or with what went wrong.

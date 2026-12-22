@@ -61,4 +61,19 @@
     <string name="no_done_title">No book is Done yet</string>
     <string name="no_done_text">When you finish a book, open it and tap Done. It shows here.</string>
     <string name="show_all_books">Show all books</string>
+    <string name="books_from_no_connection">Books from %1$s. Turn on Wi-Fi or mobile data.</string>
+    <string name="books_from_server_error">Books from %1$s. Try again in a minute.</string>
+    <string name="moment_ago">a moment ago</string>
+    <plurals name="minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

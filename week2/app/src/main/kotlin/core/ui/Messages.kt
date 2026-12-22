@@ -122,7 +122,7 @@ fun Message(
     }
 }
 
-private val WifiOff: ImageVector = ImageVector.Builder(
+val WifiOff: ImageVector = ImageVector.Builder(
     name = "WifiOff",
     defaultWidth = 24.dp,
     defaultHeight = 24.dp,
@@ -137,7 +137,7 @@ private val WifiOff: ImageVector = ImageVector.Builder(
     fill = SolidColor(Color.Black),
 ).build()
 
-private val Server: ImageVector = ImageVector.Builder(
+val Server: ImageVector = ImageVector.Builder(
     name = "Server",
     defaultWidth = 24.dp,
     defaultHeight = 24.dp,
