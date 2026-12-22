@@ -23,3 +23,4 @@ Use Android Studio Rabbit 2 | 2026.2.2 Patch 3.
   file and the folder `docs` in Android Studio, switch the view over the tree of files from **Android** to **Project**.
 - `docs/emulator.md` — the homework of lecture 1: make the emulator Medium Phone API 36 and check that it works, step by step with pictures.
 - `docs/theme-builder.md` — lecture 5: make your own colors and fonts in Material Theme Builder and put them into the app, step by step with pictures.
+- `docs/usability-test.md` — how to test your app with people who see it for the first time, step by step.
