@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.stateoftheapp.shelf.book.data.Book
 import com.stateoftheapp.shelf.book.data.BookRepository
 import com.stateoftheapp.shelf.book.data.toBook
+import com.stateoftheapp.shelf.core.network.NetworkMonitor
+import com.stateoftheapp.shelf.core.ui.CopyReason
 import com.stateoftheapp.shelf.shelf.data.ReadingStatus
 import com.stateoftheapp.shelf.shelf.data.ShelfBook
 import com.stateoftheapp.shelf.shelf.data.ShelfRepository
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -22,11 +25,12 @@ import retrofit2.HttpException
 
 // The ViewModel of the Book screen. id: the id of the book that the screen shows.
 // shelfRepository: the shelf of the app. bookRepository: the books of Google Books.
-// Both come from AppContainer.
+// networkMonitor: whether the phone has a network. All 3 come from AppContainer.
 class BookViewModel(
     private val id: String,
     private val shelfRepository: ShelfRepository,
     private val bookRepository: BookRepository,
+    networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
     // How the request of the book goes.
@@ -44,11 +48,19 @@ class BookViewModel(
     ) { copy, request, moreByAuthor, shelfBook ->
         // the copy, or, when there is no copy, the row of the shelf
         val book = copy?.toBook() ?: shelfBook?.toBook()
+        val reason = when (request) {
+            BookRequest.NO_CONNECTION -> CopyReason.NO_CONNECTION
+            BookRequest.SERVER_ERROR -> CopyReason.SERVER_ERROR
+            BookRequest.RUNNING -> null
+            BookRequest.DONE -> null
+        }
         if (book != null) {
             BookUiState.Content(
                 book = book,
                 moreByAuthor = moreByAuthor,
                 status = shelfBook?.status,
+                savedAt = if (reason == null) null else copy?.savedAt,
+                reason = reason,
             )
         } else {
             when (request) {
@@ -70,27 +82,37 @@ class BookViewModel(
     val removedBook: StateFlow<ShelfBook?> = _removedBook.asStateFlow()
 
     init {
-        load()
+        viewModelScope.launch {
+            // loads the book at the start, and again each time the network goes or comes back
+            networkMonitor.isOnline.collectLatest {
+                loadBook()
+            }
+        }
+    }
+
+    // Try again of an error screen.
+    fun load() {
+        viewModelScope.launch {
+            loadBook()
+        }
     }
 
     // Asks Google Books for the book, then for other books of its author.
-    fun load() {
-        viewModelScope.launch {
-            request.value = BookRequest.RUNNING
-            // the copy of More by first: it is on the phone
-            val copy = bookRepository.bookCopy(id).first()
-            if (copy != null) {
-                moreByAuthor.value = savedMoreBy(copy.toBook())
-            }
-            request.value = try {
-                val book = bookRepository.book(id)
-                moreByAuthor.value = moreBy(book)
-                BookRequest.DONE
-            } catch (e: IOException) {
-                BookRequest.NO_CONNECTION
-            } catch (e: HttpException) {
-                BookRequest.SERVER_ERROR
-            }
+    private suspend fun loadBook() {
+        request.value = BookRequest.RUNNING
+        // the copy of More by first: it is on the phone
+        val copy = bookRepository.bookCopy(id).first()
+        if (copy != null) {
+            moreByAuthor.value = savedMoreBy(copy.toBook())
+        }
+        request.value = try {
+            val book = bookRepository.book(id)
+            moreByAuthor.value = moreBy(book)
+            BookRequest.DONE
+        } catch (e: IOException) {
+            BookRequest.NO_CONNECTION
+        } catch (e: HttpException) {
+            BookRequest.SERVER_ERROR
         }
     }
 

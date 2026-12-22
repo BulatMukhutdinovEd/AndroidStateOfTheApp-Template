@@ -16,18 +16,21 @@ import com.stateoftheapp.shelf.R
 import com.stateoftheapp.shelf.appContainer
 import com.stateoftheapp.shelf.book.ui.CoverRow
 import com.stateoftheapp.shelf.book.ui.RowTitle
+import com.stateoftheapp.shelf.core.ui.CopyBanner
 
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onBook: (String) -> Unit = {},
     container: AppContainer = appContainer(),
-    // HomeViewModel needs the books of Google Books, so we say how to make it:
-    // with the repository from the container.
+    // HomeViewModel gets the books of Google Books and the network monitor from the container.
     viewModel: HomeViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                HomeViewModel(bookRepository = container.bookRepository)
+                HomeViewModel(
+                    bookRepository = container.bookRepository,
+                    networkMonitor = container.networkMonitor,
+                )
             }
         },
     ),
@@ -51,6 +54,10 @@ fun HomeContent(
 ) {
     Column(modifier.verticalScroll(rememberScrollState())) {
         HomeHeader()
+        val copyInfo = state.copyInfo
+        if (copyInfo != null) {
+            CopyBanner(info = copyInfo, onRetry = onRetry)
+        }
         val fantasy = stringResource(R.string.fantasy)
         RowTitle(fantasy)
         when (val row = state.fantasy) {

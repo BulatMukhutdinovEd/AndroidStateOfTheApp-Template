@@ -35,8 +35,13 @@ import com.stateoftheapp.shelf.R
 // The messages that several screens show in place of their content.
 
 // The search failed because the phone could not reach Google Books.
+// more: what still works, under the button.
 @Composable
-fun NoConnectionMessage(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun NoConnectionMessage(
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    more: @Composable () -> Unit = {},
+) {
     Message(
         icon = WifiOff,
         title = stringResource(R.string.no_connection),
@@ -44,6 +49,7 @@ fun NoConnectionMessage(onRetry: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         RetryButton(onRetry)
+        more()
     }
 }
 

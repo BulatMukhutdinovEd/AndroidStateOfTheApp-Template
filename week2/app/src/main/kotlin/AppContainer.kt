@@ -7,6 +7,7 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.stateoftheapp.shelf.book.data.BookRepository
 import com.stateoftheapp.shelf.core.database.ShelfDatabase
 import com.stateoftheapp.shelf.core.network.GoogleBooks
+import com.stateoftheapp.shelf.core.network.NetworkMonitor
 import com.stateoftheapp.shelf.shelf.data.SettingsRepository
 import com.stateoftheapp.shelf.shelf.data.ShelfRepository
 
@@ -33,6 +34,9 @@ class AppContainer(context: Context) {
         api = GoogleBooks.api,
         dao = database.copyDao(),
     )
+
+    // Whether the phone has a network.
+    val networkMonitor = NetworkMonitor(context = context)
 
     // The settings of the app.
     val settingsRepository = SettingsRepository(dataStore = context.dataStore)

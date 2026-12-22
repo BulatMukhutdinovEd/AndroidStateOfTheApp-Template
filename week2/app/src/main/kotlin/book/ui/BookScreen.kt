@@ -15,12 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.stateoftheapp.shelf.AppContainer
 import com.stateoftheapp.shelf.appContainer
+import com.stateoftheapp.shelf.core.ui.BookCopyBanner
+import com.stateoftheapp.shelf.core.ui.CopyReason
 import com.stateoftheapp.shelf.core.ui.NoConnectionMessage
 import com.stateoftheapp.shelf.core.ui.ServerErrorMessage
 import com.stateoftheapp.shelf.shelf.data.ReadingStatus
@@ -36,7 +39,7 @@ fun BookScreen(
     onBook: (String) -> Unit,
     modifier: Modifier = Modifier,
     container: AppContainer = appContainer(),
-    // BookViewModel needs the id and 2 repositories, so we say how to make it:
+    // BookViewModel needs the id and 3 objects of the container, so we say how to make it:
     // Android calls the code of initializer when it needs a new BookViewModel.
     viewModel: BookViewModel = viewModel(
         factory = viewModelFactory {
@@ -45,6 +48,7 @@ fun BookScreen(
                     id = id,
                     shelfRepository = container.shelfRepository,
                     bookRepository = container.bookRepository,
+                    networkMonitor = container.networkMonitor,
                 )
             }
         },
@@ -107,13 +111,23 @@ fun BookContent(
                     RemoveButton(state.book.title, onRemove)
                 }
             }
+            if (state is BookUiState.Content && state.reason != null) {
+                BookCopyBanner(
+                    reason = state.reason,
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            }
             when (state) {
                 is BookUiState.Loading -> BookSkeleton()
                 is BookUiState.Content -> {
                     BookHero(state.book)
                     StatusGroup(state.status, onStatus)
-                    About(state.book)
+                    About(state.book, state.savedAt)
                     MoreBy(state.book.author, state.moreByAuthor, onBook)
+                    if (state.reason == CopyReason.NO_CONNECTION && state.moreByAuthor.isEmpty()) {
+                        MoreByOffline(state.book.author)
+                    }
                 }
                 is BookUiState.NoConnection -> NoConnectionMessage(onRetry)
                 is BookUiState.ServerError -> ServerErrorMessage(onRetry)

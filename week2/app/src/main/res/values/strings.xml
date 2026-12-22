@@ -63,6 +63,15 @@
     <string name="show_all_books">Show all books</string>
     <string name="books_from_no_connection">Books from %1$s. Turn on Wi-Fi or mobile data.</string>
     <string name="books_from_server_error">Books from %1$s. Try again in a minute.</string>
+    <string name="old_book_no_connection">This book can be old. Turn on Wi-Fi or mobile data.</string>
+    <string name="old_book_server_error">This book can be old. Try again in a minute.</string>
+    <string name="copy_from">Copy from %1$s</string>
+    <string name="more_by_offline">More books by %1$s come back with the internet.</string>
+    <string name="shelf_works_offline">Your shelf works offline</string>
+    <plurals name="books_on_phone">
+        <item quantity="one">%1$d book on your shelf, on this phone</item>
+        <item quantity="other">%1$d books on your shelf, on this phone</item>
+    </plurals>
     <string name="moment_ago">a moment ago</string>
     <plurals name="minutes_ago">
         <item quantity="one">%1$d minute ago</item>
