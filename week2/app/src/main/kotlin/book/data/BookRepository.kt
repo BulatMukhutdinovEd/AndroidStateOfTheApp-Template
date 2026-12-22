@@ -9,15 +9,31 @@ class BookRepository(
     private val dao: CopyDao,
 ) {
 
+    // The copy of the search with this text; null: there is no copy.
+    suspend fun searchCopy(query: String): SearchCopy? {
+        return dao.search(query)
+    }
+
     // The books that Google Books finds for this query; a book with no title is left out.
+    // A copy of the search stays on the phone.
     suspend fun search(query: String, limit: Int): List<Book> {
         val response = api.volumes(
             query = query,
             limit = limit,
         )
-        return response.items
+        val books = response.items
             .map { it.toBook() }
             .filter { it.title.isNotEmpty() }
+        if (books.isNotEmpty()) {
+            val copy = SearchCopy(
+                text = query,
+                books = books,
+                savedAt = System.currentTimeMillis(),
+            )
+            dao.saveSearch(copy)
+            dao.deleteOldSearches()
+        }
+        return books
     }
 
     // The copy of the book with this id; null: there is no copy.

@@ -1,6 +1,10 @@
 package com.stateoftheapp.shelf.book.data
 
+import kotlinx.serialization.Serializable
+
 // A book of Shelf, as the screens show it.
+// @Serializable: a list of books goes into a column of the database as JSON.
+@Serializable
 data class Book(
     val id: String,
     val title: String,

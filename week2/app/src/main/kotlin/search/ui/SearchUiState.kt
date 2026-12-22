@@ -1,6 +1,7 @@
 package com.stateoftheapp.shelf.search.ui
 
 import com.stateoftheapp.shelf.book.data.Book
+import com.stateoftheapp.shelf.core.ui.CopyInfo
 
 // What the Search screen shows: exactly one of these at a time.
 sealed interface SearchUiState {
@@ -11,10 +12,12 @@ sealed interface SearchUiState {
     object Loading : SearchUiState
 
     // The books that the search found.
-    // updating: the next search runs, and these books stay on the screen.
+    // updating: a request runs, and these books stay on the screen.
+    // copyInfo: the request failed, and the books are a copy; null: the books are new.
     data class Content(
         val books: List<Book>,
         val updating: Boolean = false,
+        val copyInfo: CopyInfo? = null,
     ) : SearchUiState
 
     // The search found no book for the query.

@@ -26,6 +26,7 @@ import com.stateoftheapp.shelf.AppContainer
 import com.stateoftheapp.shelf.R
 import com.stateoftheapp.shelf.appContainer
 import com.stateoftheapp.shelf.book.data.Book
+import com.stateoftheapp.shelf.core.ui.CopyBanner
 import com.stateoftheapp.shelf.core.ui.NoConnectionMessage
 import com.stateoftheapp.shelf.core.ui.ServerErrorMessage
 
@@ -110,7 +111,13 @@ fun SearchContent(
                 onClear = onClear,
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
             )
-            // a thin bar under the field: the next search runs, and the books stay on the screen
+            // TODO(step 8): Show CopyBanner here when the state is Content and its copyInfo is not null.
+            //  Its button Try again calls onRetry.
+            //  Look at: CopyBanner in CopyParts.kt.
+            //  Done when: search for tolkien, turn airplane mode on, close the app in Overview,
+            //  then open it and search for tolkien again: No connection, and how old the books are.
+
+            // a thin bar under the field: a request runs, and the books stay on the screen
             Box(
                 Modifier
                     .fillMaxWidth()
