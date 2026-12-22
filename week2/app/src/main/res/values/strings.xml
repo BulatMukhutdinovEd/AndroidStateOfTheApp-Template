@@ -49,4 +49,16 @@
     <string name="remove">Remove from shelf</string>
     <string name="more_for">More for %1$s</string>
     <string name="book_removed">%1$s removed</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_date_added">Date added</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_author">Author</string>
+    <string name="filter_all">All</string>
+    <string name="no_want_title">No book in Want to read</string>
+    <string name="no_want_text">A book that you save in Search shows here.</string>
+    <string name="no_reading_title">No book in Reading yet</string>
+    <string name="no_reading_text">When you start a book, open it and tap Reading. It shows here.</string>
+    <string name="no_done_title">No book is Done yet</string>
+    <string name="no_done_text">When you finish a book, open it and tap Done. It shows here.</string>
+    <string name="show_all_books">Show all books</string>
 </resources>
