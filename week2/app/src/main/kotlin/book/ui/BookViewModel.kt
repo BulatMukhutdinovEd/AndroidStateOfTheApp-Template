@@ -36,20 +36,17 @@ class BookViewModel(
     private val moreByAuthor = MutableStateFlow(emptyList<Book>())
 
     // What the screen shows, made from 4 flows.
-    // TODO(step 5): Show a book of the shelf that has no copy.
-    //  When the copy is null, take the book from shelfBook, the row of the shelf.
-    //  Hint: ?. calls a function only when the value is not null, and ?: gives another value for null.
-    //  Done when: with airplane mode off, save a book with + in Search and do not open it.
-    //  Turn airplane mode on, open the book in the tab Shelf: its cover, title and author are on the screen.
     val uiState: StateFlow<BookUiState> = combine(
         bookRepository.bookCopy(id),
         request,
         moreByAuthor,
         shelfRepository.book(id),
     ) { copy, request, moreByAuthor, shelfBook ->
-        if (copy != null) {
+        // the copy, or, when there is no copy, the row of the shelf
+        val book = copy?.toBook() ?: shelfBook?.toBook()
+        if (book != null) {
             BookUiState.Content(
-                book = copy.toBook(),
+                book = book,
                 moreByAuthor = moreByAuthor,
                 status = shelfBook?.status,
             )
