@@ -111,12 +111,9 @@ fun SearchContent(
                 onClear = onClear,
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
             )
-            // TODO(step 8): Show CopyBanner here when the state is Content and its copyInfo is not null.
-            //  Its button Try again calls onRetry.
-            //  Look at: CopyBanner in CopyParts.kt.
-            //  Done when: search for tolkien, turn airplane mode on, close the app in Overview,
-            //  then open it and search for tolkien again: No connection, and how old the books are.
-
+            if (state is SearchUiState.Content && state.copyInfo != null) {
+                CopyBanner(info = state.copyInfo, onRetry = onRetry)
+            }
             // a thin bar under the field: a request runs, and the books stay on the screen
             Box(
                 Modifier
