@@ -101,13 +101,6 @@ class SearchViewModel(
         _savedBook.value = null
     }
 
-    // TODO(step 8): Say why the screen shows a copy, and how old it is.
-    //  In each catch, the Content of the copy also gets copyInfo: the time of the copy and the reason,
-    //  NO_CONNECTION in the catch of IOException and SERVER_ERROR in the catch of HttpException.
-    //  Look at: CopyInfo in CopyParts.kt.
-    //  The banner itself is the other TODO(step 8), in SearchScreen.kt.
-    //  Done when: the project builds.
-
     // One search in Google Books, as a flow of its states:
     // what the screen shows while it runs, then the state with its books, or with what went wrong.
     private fun searchFor(text: String): Flow<SearchUiState> = flow {
@@ -138,13 +131,25 @@ class SearchViewModel(
                 if (copy == null) {
                     SearchUiState.NoConnection
                 } else {
-                    SearchUiState.Content(copy.books)
+                    SearchUiState.Content(
+                        books = copy.books,
+                        copyInfo = CopyInfo(
+                            savedAt = copy.savedAt,
+                            reason = CopyReason.NO_CONNECTION,
+                        ),
+                    )
                 }
             } catch (e: HttpException) {
                 if (copy == null) {
                     SearchUiState.ServerError
                 } else {
-                    SearchUiState.Content(copy.books)
+                    SearchUiState.Content(
+                        books = copy.books,
+                        copyInfo = CopyInfo(
+                            savedAt = copy.savedAt,
+                            reason = CopyReason.SERVER_ERROR,
+                        ),
+                    )
                 }
             }
             emit(state)
