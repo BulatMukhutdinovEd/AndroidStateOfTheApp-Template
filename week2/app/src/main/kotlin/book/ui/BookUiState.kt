@@ -22,3 +22,11 @@ sealed interface BookUiState {
     // The request failed: Google Books responded with an error.
     object ServerError : BookUiState
 }
+
+// How the request of the book to Google Books goes.
+enum class BookRequest {
+    RUNNING,
+    DONE,
+    NO_CONNECTION,
+    SERVER_ERROR,
+}
