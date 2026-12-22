@@ -4,11 +4,9 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
 // A copy of a book from Google Books, for a time with no internet.
-// TODO(step 1): Make BookCopy a table with the name "book_copy". Its primary key is id.
-//  Look at: ShelfBook in ShelfBook.kt.
-//  Done when: the project builds.
+@Entity(tableName = "book_copy")
 data class BookCopy(
-    val id: String,
+    @PrimaryKey val id: String,
     val title: String,
     val author: String,
     val year: Int?,
