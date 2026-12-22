@@ -29,9 +29,6 @@ class BookViewModel(
     private val bookRepository: BookRepository,
 ) : ViewModel() {
 
-    // The book from Google Books; null: it has not come yet.
-    private val loadedBook = MutableStateFlow<Book?>(null)
-
     // How the request of the book goes.
     private val request = MutableStateFlow(BookRequest.RUNNING)
 
@@ -39,28 +36,20 @@ class BookViewModel(
     private val moreByAuthor = MutableStateFlow(emptyList<Book>())
 
     // What the screen shows, made from 4 flows.
-    // TODO(step 4): Show the copy on the phone, not the book from the internet.
-    //  In combine, replace loadedBook with the flow of the copy of this book from bookRepository.
-    //  Make the book of the state from the copy.
-    //  Remove the property loadedBook, and its line in load().
-    //  Hint: toBook() makes a book from a copy.
-    //  Done when: with airplane mode off, open a book. Turn airplane mode on, close the app in Overview,
-    //  and open the same book again: the book is on the screen.
-
     // TODO(step 5): Show a book of the shelf that has no copy.
     //  When the copy is null, take the book from shelfBook, the row of the shelf.
     //  Hint: ?. calls a function only when the value is not null, and ?: gives another value for null.
     //  Done when: with airplane mode off, save a book with + in Search and do not open it.
     //  Turn airplane mode on, open the book in the tab Shelf: its cover, title and author are on the screen.
     val uiState: StateFlow<BookUiState> = combine(
-        loadedBook,
+        bookRepository.bookCopy(id),
         request,
         moreByAuthor,
         shelfRepository.book(id),
-    ) { book, request, moreByAuthor, shelfBook ->
-        if (book != null) {
+    ) { copy, request, moreByAuthor, shelfBook ->
+        if (copy != null) {
             BookUiState.Content(
-                book = book,
+                book = copy.toBook(),
                 moreByAuthor = moreByAuthor,
                 status = shelfBook?.status,
             )
@@ -93,7 +82,6 @@ class BookViewModel(
             request.value = BookRequest.RUNNING
             request.value = try {
                 val book = bookRepository.book(id)
-                loadedBook.value = book
                 moreByAuthor.value = moreBy(book)
                 BookRequest.DONE
             } catch (e: IOException) {
