@@ -101,14 +101,6 @@ class SearchViewModel(
         _savedBook.value = null
     }
 
-    // TODO(step 7): Show the copy of a search.
-    //  Before the request, read the copy of this text from bookRepository.
-    //  When there is a copy, emit its books as Content with updating = true;
-    //  when there is no copy, keep the 2 states that are there now.
-    //  In each catch: when there is a copy, return its books as Content, not the error.
-    //  Done when: with airplane mode off, search for tolkien. Turn airplane mode on, close the app in Overview,
-    //  then open it and search for tolkien again: the books are on the screen.
-
     // TODO(step 8): Say why the screen shows a copy, and how old it is.
     //  In each catch, the Content of the copy also gets copyInfo: the time of the copy and the reason,
     //  NO_CONNECTION in the catch of IOException and SERVER_ERROR in the catch of HttpException.
@@ -122,8 +114,12 @@ class SearchViewModel(
         if (text.isBlank()) {
             emit(SearchUiState.Start)
         } else {
+            // the copy first: it is on the phone
+            val copy = bookRepository.searchCopy(text)
             val shown = uiState.value
-            if (shown is SearchUiState.Content) {
+            if (copy != null) {
+                emit(SearchUiState.Content(copy.books, updating = true))
+            } else if (shown is SearchUiState.Content) {
                 emit(shown.copy(updating = true))
             } else {
                 emit(SearchUiState.Loading)
@@ -139,9 +135,17 @@ class SearchViewModel(
                     SearchUiState.Content(books)
                 }
             } catch (e: IOException) {
-                SearchUiState.NoConnection
+                if (copy == null) {
+                    SearchUiState.NoConnection
+                } else {
+                    SearchUiState.Content(copy.books)
+                }
             } catch (e: HttpException) {
-                SearchUiState.ServerError
+                if (copy == null) {
+                    SearchUiState.ServerError
+                } else {
+                    SearchUiState.Content(copy.books)
+                }
             }
             emit(state)
         }
