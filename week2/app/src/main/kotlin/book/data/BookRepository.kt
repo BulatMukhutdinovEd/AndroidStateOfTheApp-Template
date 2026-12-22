@@ -3,16 +3,11 @@ package com.stateoftheapp.shelf.book.data
 import kotlinx.coroutines.flow.Flow
 
 // The books of Google Books, for the whole app.
-// api: how the app talks to Google Books.
-// TODO(step 3): Keep a copy of each opened book on the phone.
-//  BookRepository gets one more private property in its constructor, dao: CopyDao.
-//  In AppContainer, pass the CopyDao of the database to BookRepository.
-//  book(id) also saves a copy of the book before it returns the book; savedAt is the time now.
-//  Add a function bookCopy(id: String) that returns a Flow<BookCopy?>: the copy with this id, from the DAO.
-//  Hint: toBookCopy(…) in BookCopy.kt makes a copy from a book.
-//  System.currentTimeMillis() is the time now.
-//  Done when: the project builds.
-class BookRepository(private val api: GoogleBooksApi) {
+// api: how the app talks to Google Books. dao: the copies on the phone.
+class BookRepository(
+    private val api: GoogleBooksApi,
+    private val dao: CopyDao,
+) {
 
     // The books that Google Books finds for this query; a book with no title is left out.
     suspend fun search(query: String, limit: Int): List<Book> {
@@ -25,9 +20,16 @@ class BookRepository(private val api: GoogleBooksApi) {
             .filter { it.title.isNotEmpty() }
     }
 
-    // The book with this id, from Google Books.
+    // The copy of the book with this id; null: there is no copy.
+    fun bookCopy(id: String): Flow<BookCopy?> {
+        return dao.book(id)
+    }
+
+    // The book with this id, from Google Books. Its copy stays on the phone.
     suspend fun book(id: String): Book {
         val book = api.volume(id).toBook()
+        val copy = book.toBookCopy(savedAt = System.currentTimeMillis())
+        dao.saveBook(copy)
         return book
     }
 }
