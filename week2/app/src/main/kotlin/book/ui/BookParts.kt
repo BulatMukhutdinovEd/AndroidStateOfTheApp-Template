@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.stateoftheapp.shelf.R
 import com.stateoftheapp.shelf.book.data.Book
 import com.stateoftheapp.shelf.core.ui.CookieShape
+import com.stateoftheapp.shelf.core.ui.CopyLabel
 
 // The ready parts of the Book screen. They only show what they get and pass their events up.
 
@@ -105,8 +106,9 @@ fun BookHero(book: Book, modifier: Modifier = Modifier) {
 }
 
 // What the book is about. Google Books sends this text as HTML, and fromHtml reads its tags.
+// savedAt: the text is a copy from this time; null: the text is new.
 @Composable
-fun About(book: Book, modifier: Modifier = Modifier) {
+fun About(book: Book, savedAt: Long?, modifier: Modifier = Modifier) {
     if (book.description.isEmpty()) {
         return
     }
@@ -124,6 +126,11 @@ fun About(book: Book, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )
+        if (savedAt != null) {
+            Spacer(Modifier.height(8.dp))
+            CopyLabel(savedAt)
+            Spacer(Modifier.height(8.dp))
+        }
         Spacer(Modifier.height(4.dp))
         Text(
             text = AnnotatedString.fromHtml(book.description),
@@ -147,6 +154,20 @@ fun MoreBy(
         RowTitle(stringResource(R.string.more_by, author))
         CoverRow(books, onBook)
     }
+}
+
+// In the place of More by when the phone has no network and no copy of these books.
+@Composable
+fun MoreByOffline(author: String, modifier: Modifier = Modifier) {
+    if (author.isEmpty()) {
+        return
+    }
+    Text(
+        text = stringResource(R.string.more_by_offline, author),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+    )
 }
 
 // Grey shapes of the book while it is on its way.

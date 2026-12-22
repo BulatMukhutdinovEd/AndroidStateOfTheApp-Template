@@ -2,6 +2,7 @@ package com.stateoftheapp.shelf.search.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,14 +30,16 @@ import com.stateoftheapp.shelf.book.data.Book
 import com.stateoftheapp.shelf.core.ui.CopyBanner
 import com.stateoftheapp.shelf.core.ui.NoConnectionMessage
 import com.stateoftheapp.shelf.core.ui.ServerErrorMessage
+import com.stateoftheapp.shelf.core.ui.ShelfCard
 
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
     onBook: (String) -> Unit = {},
+    onShelf: () -> Unit = {},
     container: AppContainer = appContainer(),
-    // SearchViewModel needs 2 repositories, so we say how to make it:
-    // savedState as before, and the repositories from the container of the app.
+    // SearchViewModel gets savedState as before,
+    // and the repositories and the network monitor from the container of the app.
     viewModel: SearchViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -44,6 +47,7 @@ fun SearchScreen(
                     savedState = createSavedStateHandle(),
                     shelfRepository = container.shelfRepository,
                     bookRepository = container.bookRepository,
+                    networkMonitor = container.networkMonitor,
                 )
             }
         },
@@ -82,6 +86,7 @@ fun SearchScreen(
         shelf = shelf,
         onSave = { viewModel.save(it) },
         onBook = onBook,
+        onShelf = onShelf,
         snackbarHostState = snackbarHostState,
     )
 }
@@ -98,6 +103,7 @@ fun SearchContent(
     shelf: Set<String> = emptySet(),
     onSave: (Book) -> Unit = {},
     onBook: (String) -> Unit = {},
+    onShelf: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
@@ -130,7 +136,13 @@ fun SearchContent(
                 is SearchUiState.Loading -> LoadingList()
                 is SearchUiState.Content -> BookList(state.books, shelf, onSave, onBook)
                 is SearchUiState.Empty -> NothingFound(state.query, onClear, onPick = onQueryChange)
-                is SearchUiState.NoConnection -> NoConnectionMessage(onRetry)
+                is SearchUiState.NoConnection -> NoConnectionMessage(onRetry) {
+                    // the shelf is on the phone, so it still works
+                    if (shelf.isNotEmpty()) {
+                        Spacer(Modifier.height(24.dp))
+                        ShelfCard(count = shelf.size, onClick = onShelf)
+                    }
+                }
                 is SearchUiState.ServerError -> ServerErrorMessage(onRetry)
             }
         }

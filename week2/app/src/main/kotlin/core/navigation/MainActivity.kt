@@ -60,6 +60,7 @@ fun ShelfApp() {
                     entry<SearchKey> {
                         SearchScreen(
                             onBook = { id -> navigator.navigate(BookKey(id)) },
+                            onShelf = { navigator.navigate(ShelfKey) },
                         )
                     }
                     entry<ShelfKey> {

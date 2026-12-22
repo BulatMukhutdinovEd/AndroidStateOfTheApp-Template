@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stateoftheapp.shelf.book.data.Book
 import com.stateoftheapp.shelf.book.data.BookRepository
+import com.stateoftheapp.shelf.core.network.NetworkMonitor
 import com.stateoftheapp.shelf.core.ui.CopyInfo
 import com.stateoftheapp.shelf.core.ui.CopyReason
 import com.stateoftheapp.shelf.shelf.data.ShelfRepository
@@ -29,11 +30,12 @@ import retrofit2.HttpException
 // flatMapLatest and debounce are still experimental in Kotlin: @OptIn allows them.
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 // shelfRepository: the shelf of the app. bookRepository: the books of Google Books.
-// Both come from AppContainer.
+// networkMonitor: whether the phone has a network. All 3 come from AppContainer.
 class SearchViewModel(
     savedState: SavedStateHandle,
     private val shelfRepository: ShelfRepository,
     private val bookRepository: BookRepository,
+    networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
     // The text of the search field; it survives the death of the process.
@@ -47,6 +49,11 @@ class SearchViewModel(
     private val retries = MutableStateFlow(0)
 
     // What the screen shows: made from the text of the field.
+    // TODO(step 10): Search again when the network goes or comes back.
+    //  After combine(retries), add one more combine, with the flow isOnline of networkMonitor.
+    //  Its lambda returns the text, as in combine(retries).
+    //  Done when: search for tolkien with airplane mode on: the banner is over the books.
+    //  Turn airplane mode off: the banner goes away by itself.
     val uiState: StateFlow<SearchUiState> = _query
         .debounce(300)
         .distinctUntilChanged()
