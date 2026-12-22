@@ -19,20 +19,23 @@ enum class SortOrder {
 // dataStore: the file of the settings, as keys and values.
 class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
-    // TODO(step 13): Keep the sort order in DataStore.
-    //  Add a private property sortOrderKey: a key of a String value with the name "sort_order".
-    //  sortOrder reads the value of this key from dataStore.data:
-    //  no value gives SortOrder.DATE_ADDED, a name gives the SortOrder with this name.
-    //  setSortOrder writes the name of its sortOrder under this key.
-    //  Hint: stringPreferencesKey("…") makes a key.
-    //  dataStore.data.map { preferences -> … preferences[key] … } reads a value; null: no value.
-    //  dataStore.edit { preferences -> preferences[key] = … } writes a value.
-    //  SortOrder.TITLE.name is "TITLE", and SortOrder.valueOf("TITLE") is SortOrder.TITLE.
-    //  Done when: pick Title in the menu Sort by: the button says Title,
-    //  and it still says Title after you close the app in Overview and open it again.
-    //  The list is not sorted yet: step 14 sorts it.
-    val sortOrder: Flow<SortOrder> = flowOf(SortOrder.DATE_ADDED)
+    // The key of the sort order in the file: its value is a String.
+    private val sortOrderKey = stringPreferencesKey("sort_order")
+
+    // The sort order that the reader chose; the flow emits a new value after each change.
+    val sortOrder: Flow<SortOrder> = dataStore.data
+        .map { preferences ->
+            val name = preferences[sortOrderKey]
+            if (name == null) {
+                SortOrder.DATE_ADDED
+            } else {
+                SortOrder.valueOf(name)
+            }
+        }
 
     suspend fun setSortOrder(sortOrder: SortOrder) {
+        dataStore.edit { preferences ->
+            preferences[sortOrderKey] = sortOrder.name
+        }
     }
 }
