@@ -93,17 +93,20 @@ class CheckoutViewModel(
                     lines = state.lines,
                     note = state.note,
                 )
-                // TODO(step 10): The order is saved.
-                //  Log AppEvent.Purchase with the id and the total of the order.
-
+                // the order is saved: only now it is a purchase
+                analytics.log(
+                    AppEvent.Purchase(
+                        orderId = order.id,
+                        value = order.total,
+                    )
+                )
                 // first the screen learns the id of the order, then the cart becomes empty
                 progress.update { it.copy(placedId = order.id) }
                 cartRepository.clear()
             } catch (e: IOException) {
-                // TODO(step 10): The order did not go through.
-                //  Log AppEvent.OrderFailed with the reason "no_connection".
-                //  Done when: an order gives 1 line purchase in the Event inspector,
-                //  and Place order in airplane mode gives 1 line order_failed and no purchase.
+                analytics.log(
+                    AppEvent.OrderFailed(reason = "no_connection")
+                )
                 progress.value = Progress(failed = true)
             }
         }
