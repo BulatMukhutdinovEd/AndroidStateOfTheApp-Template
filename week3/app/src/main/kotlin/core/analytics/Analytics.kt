@@ -27,13 +27,11 @@ class Analytics {
 
     // The answer of the user: at the 1st start of the app, or later with the switch in Settings.
     fun setShared(shared: Boolean) {
-        // TODO(step 12): Tell PostHog the answer of the user:
-        //  call PostHog.optIn() when shared is true, and PostHog.optOut() when it is false.
-        //  Then, in SoiBiteApplication.kt, before the setup, set optOut of the config to true:
-        //  no event goes to PostHog until the user says yes.
-        //  Done when: you uninstall the app, run it again and choose a market.
-        //  While the panel Share usage data? is open, Logcat with the filter PostHog
-        //  gets no new line that ends with 200. Then you tap Share, and such a line comes.
+        if (shared) {
+            PostHog.optIn()
+        } else {
+            PostHog.optOut()
+        }
         _shared.value = shared
     }
 

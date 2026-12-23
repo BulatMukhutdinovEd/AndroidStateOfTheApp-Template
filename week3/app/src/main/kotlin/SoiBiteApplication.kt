@@ -29,6 +29,8 @@ class SoiBiteApplication : Application() {
         config.flushAt = 1
         // our app logs its screens itself: screen_view
         config.captureScreenViews = false
+        // no event goes to PostHog until the user says yes
+        config.optOut = true
         PostHogAndroid.setup(context = this, config = config)
     }
 }
