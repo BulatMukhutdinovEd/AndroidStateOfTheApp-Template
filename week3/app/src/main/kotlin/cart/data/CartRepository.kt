@@ -10,6 +10,12 @@ class CartRepository(private val dao: CartDao) {
     val lines: Flow<List<CartLine>> = dao.lines()
 
     // Puts the dish into the cart. If the dish is there, its line gets a bigger quantity.
+    // TODO(step 7): MenuViewModel logs add_to_cart, but it is not the only place that adds a dish.
+    //  Find each call of this function: right click on its name add, then Find Usages.
+    //  Log AppEvent.AddToCart after each call that has no log yet,
+    //  with the quantity that this call adds and the price of all the added dishes.
+    //  Done when: Add to cart on the screen of a dish and plus in the cart
+    //  each give 1 line add_to_cart in the Event inspector.
     suspend fun add(dish: Dish, quantity: Int) {
         val line = dao.line(dishId = dish.id)
         if (line == null) {

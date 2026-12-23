@@ -12,8 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,6 +28,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.stateoftheapp.soibite.AppContainer
 import com.stateoftheapp.soibite.appContainer
 import com.stateoftheapp.soibite.cart.ui.CartScreen
+import com.stateoftheapp.soibite.core.analytics.Analytics
+import com.stateoftheapp.soibite.core.analytics.AppEvent
 import com.stateoftheapp.soibite.checkout.ui.CheckoutScreen
 import com.stateoftheapp.soibite.core.ui.SoiBiteBar
 import com.stateoftheapp.soibite.core.ui.SoiBiteTheme
@@ -33,6 +39,7 @@ import com.stateoftheapp.soibite.market.ui.MarketsScreen
 import com.stateoftheapp.soibite.menu.ui.MenuScreen
 import com.stateoftheapp.soibite.order.ui.OrderScreen
 import com.stateoftheapp.soibite.order.ui.OrdersScreen
+import com.stateoftheapp.soibite.settings.ui.InspectorScreen
 import com.stateoftheapp.soibite.settings.ui.SettingsScreen
 
 class MainActivity : ComponentActivity() {
@@ -55,6 +62,7 @@ fun SoiBiteApp(
                 MainViewModel(
                     settingsRepository = container.settingsRepository,
                     cartRepository = container.cartRepository,
+                    analytics = container.analytics,
                 )
             }
         },
@@ -83,11 +91,13 @@ fun SoiBiteApp(
 // The screens of SoiBite and the way between them.
 // market: the market of the user; null: he did not choose one yet, so he sees the list of markets.
 // inCart: how many dishes the cart has. onMarket: the user chose a market.
+// analytics: the analytics of the app, from its container.
 @Composable
 fun Screens(
     market: Market?,
     inCart: Int,
     onMarket: (Market) -> Unit,
+    analytics: Analytics = appContainer().analytics,
 ) {
     val navigationState = rememberNavigationState(
         startTab = MenuKey,
@@ -100,6 +110,22 @@ fun Screens(
     } else {
         navigationState.current()
     }
+
+    // TODO(step 8): Log the event AppEvent.ScreenView each time the user sees another screen.
+    //  Use LaunchedEffect with the key of the screen as its key.
+    //  The name of the screen is screenName(key).
+    //  Then, in SoiBiteApplication.kt, set captureScreenViews of the config to false.
+    //  Done when: you run the app, open Settings, then the Event inspector,
+    //  and it has 3 lines screen_view, the newest first: Event inspector, Settings, Menu.
+
+    // TODO(step 9): After a configuration change, the same screen must not be logged again.
+    //  Keep the key of the screen that was logged last in rememberSaveable, as a String.
+    //  It starts as an empty String, and the String of a key is key.toString().
+    //  Change the LaunchedEffect of step 8: log the event only when the key of the screen
+    //  is not the saved one, and then save the key.
+    //  Done when: you open the Event inspector and turn the phone to its side:
+    //  the list gets no new line.
+
     Scaffold(
         bottomBar = {
             // the bar is on the 3 tabs and on the screen of an order
@@ -181,6 +207,12 @@ fun Screens(
                         }
                         entry<SettingsKey> {
                             SettingsScreen(
+                                onBack = { navigator.goBack() },
+                                onInspector = { navigator.navigate(InspectorKey) },
+                            )
+                        }
+                        entry<InspectorKey> {
+                            InspectorScreen(
                                 onBack = { navigator.goBack() },
                             )
                         }

@@ -3,6 +3,8 @@ package com.stateoftheapp.soibite.dish.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stateoftheapp.soibite.cart.data.CartRepository
+import com.stateoftheapp.soibite.core.analytics.Analytics
+import com.stateoftheapp.soibite.core.analytics.AppEvent
 import com.stateoftheapp.soibite.menu.data.Dish
 import com.stateoftheapp.soibite.menu.data.MenuRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +32,7 @@ class DishViewModel(
     private val dishId: String,
     private val menuRepository: MenuRepository,
     private val cartRepository: CartRepository,
+    private val analytics: Analytics,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DishUiState())
@@ -46,6 +49,13 @@ class DishViewModel(
             try {
                 val dish = menuRepository.dish(id = dishId)
                 _uiState.update { it.copy(dish = dish) }
+                // the user sees the dish
+                analytics.log(
+                    AppEvent.ViewItem(
+                        itemId = dish.id,
+                        value = dish.price,
+                    )
+                )
             } catch (e: IOException) {
                 _uiState.update { it.copy(failed = true) }
             }

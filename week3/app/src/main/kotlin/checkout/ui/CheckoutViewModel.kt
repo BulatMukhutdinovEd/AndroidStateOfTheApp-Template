@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.stateoftheapp.soibite.cart.data.CartLine
 import com.stateoftheapp.soibite.cart.data.CartRepository
 import com.stateoftheapp.soibite.cart.data.total
+import com.stateoftheapp.soibite.core.analytics.Analytics
+import com.stateoftheapp.soibite.core.analytics.AppEvent
 import com.stateoftheapp.soibite.market.data.Market
 import com.stateoftheapp.soibite.order.data.OrderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +48,7 @@ class CheckoutViewModel(
     private val market: Market,
     private val cartRepository: CartRepository,
     private val orderRepository: OrderRepository,
+    private val analytics: Analytics,
 ) : ViewModel() {
 
     private val note = MutableStateFlow("")
@@ -90,10 +93,17 @@ class CheckoutViewModel(
                     lines = state.lines,
                     note = state.note,
                 )
+                // TODO(step 10): The order is saved.
+                //  Log AppEvent.Purchase with the id and the total of the order.
+
                 // first the screen learns the id of the order, then the cart becomes empty
                 progress.update { it.copy(placedId = order.id) }
                 cartRepository.clear()
             } catch (e: IOException) {
+                // TODO(step 10): The order did not go through.
+                //  Log AppEvent.OrderFailed with the reason "no_connection".
+                //  Done when: an order gives 1 line purchase in the Event inspector,
+                //  and Place order in airplane mode gives 1 line order_failed and no purchase.
                 progress.value = Progress(failed = true)
             }
         }

@@ -89,6 +89,7 @@ fun MenuScreen(
                     marketId = market.id,
                     menuRepository = container.menuRepository,
                     cartRepository = container.cartRepository,
+                    analytics = container.analytics,
                 )
             }
         },

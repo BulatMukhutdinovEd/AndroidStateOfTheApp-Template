@@ -5,6 +5,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.stateoftheapp.soibite.cart.data.CartRepository
+import com.stateoftheapp.soibite.core.analytics.Analytics
 import com.stateoftheapp.soibite.core.database.SoiBiteDatabase
 import com.stateoftheapp.soibite.core.network.Kitchen
 import com.stateoftheapp.soibite.menu.data.MenuRepository
@@ -25,6 +26,9 @@ class AppContainer(context: Context) {
     )
         .setDriver(AndroidSQLiteDriver())
         .build()
+
+    // The analytics of the app: what the users do, for PostHog.
+    val analytics = Analytics()
 
     // The server of the markets.
     private val kitchen = Kitchen(context = context)

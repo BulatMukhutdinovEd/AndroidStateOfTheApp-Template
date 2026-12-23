@@ -1,10 +1,13 @@
 package com.stateoftheapp.soibite.settings.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,12 +15,15 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -30,17 +36,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.stateoftheapp.soibite.AppContainer
+import com.stateoftheapp.soibite.BuildConfig
 import com.stateoftheapp.soibite.R
 import com.stateoftheapp.soibite.appContainer
+import com.stateoftheapp.soibite.core.ui.NextIcon
+import com.stateoftheapp.soibite.core.ui.Panel
 import com.stateoftheapp.soibite.core.ui.SectionTitle
 import com.stateoftheapp.soibite.core.ui.TopRow
 import com.stateoftheapp.soibite.settings.data.Theme
 
 // The Settings screen.
-// onBack: a tap on Back.
+// onBack: a tap on Back. onInspector: a tap on Event inspector.
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onInspector: () -> Unit,
     modifier: Modifier = Modifier,
     container: AppContainer = appContainer(),
     viewModel: SettingsViewModel = viewModel(
@@ -58,6 +68,7 @@ fun SettingsScreen(
         state = state,
         onBack = onBack,
         onTheme = { viewModel.setTheme(it) },
+        onInspector = onInspector,
         modifier = modifier,
     )
 }
@@ -68,6 +79,7 @@ fun SettingsContent(
     state: SettingsUiState,
     onBack: () -> Unit,
     onTheme: (Theme) -> Unit,
+    onInspector: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier) { innerPadding ->
@@ -90,7 +102,42 @@ fun SettingsContent(
                     theme = state.theme,
                     onTheme = onTheme,
                 )
+                // the tools of the developers are not in the build for the users
+                if (BuildConfig.DEBUG) {
+                    Spacer(Modifier.height(12.dp))
+                    SectionTitle(stringResource(R.string.debug_build))
+                    InspectorRow(onClick = onInspector)
+                }
             }
+        }
+    }
+}
+
+// The row that opens the Event inspector.
+@Composable
+fun InspectorRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Panel(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.event_inspector),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.event_inspector_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = NextIcon,
+                contentDescription = null,
+            )
         }
     }
 }

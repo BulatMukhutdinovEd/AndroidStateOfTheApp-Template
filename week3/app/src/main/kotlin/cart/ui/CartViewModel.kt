@@ -6,6 +6,8 @@ import com.stateoftheapp.soibite.cart.data.CartLine
 import com.stateoftheapp.soibite.cart.data.CartRepository
 import com.stateoftheapp.soibite.cart.data.total
 import com.stateoftheapp.soibite.cart.data.vatInside
+import com.stateoftheapp.soibite.core.analytics.Analytics
+import com.stateoftheapp.soibite.core.analytics.AppEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +34,7 @@ data class CartUiState(
 // The ViewModel of the Cart screen.
 class CartViewModel(
     private val cartRepository: CartRepository,
+    private val analytics: Analytics,
 ) : ViewModel() {
 
     val uiState: StateFlow<CartUiState> = cartRepository.lines
@@ -66,6 +69,13 @@ class CartViewModel(
                 _removed.value = line
             }
         }
+    }
+
+    // A tap on Checkout.
+    fun checkout() {
+        analytics.log(
+            AppEvent.BeginCheckout(value = uiState.value.total)
+        )
     }
 
     // A tap on Undo in the message: the line comes back.

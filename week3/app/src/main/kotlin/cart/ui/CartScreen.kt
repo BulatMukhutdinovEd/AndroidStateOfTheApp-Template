@@ -57,6 +57,7 @@ fun CartScreen(
             initializer {
                 CartViewModel(
                     cartRepository = container.cartRepository,
+                    analytics = container.analytics,
                 )
             }
         },
@@ -77,7 +78,10 @@ fun CartScreen(
         state = state,
         onMore = { viewModel.more(it) },
         onFewer = { viewModel.fewer(it) },
-        onCheckout = onCheckout,
+        onCheckout = {
+            viewModel.checkout()
+            onCheckout()
+        },
         onMenu = onMenu,
         modifier = modifier,
         snackbarHostState = snackbarHostState,

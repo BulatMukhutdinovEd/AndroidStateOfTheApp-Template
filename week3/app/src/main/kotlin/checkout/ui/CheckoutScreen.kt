@@ -70,6 +70,7 @@ fun CheckoutScreen(
                     market = market,
                     cartRepository = container.cartRepository,
                     orderRepository = container.orderRepository,
+                    analytics = container.analytics,
                 )
             }
         },

@@ -62,6 +62,7 @@ fun DishScreen(
                     dishId = id,
                     menuRepository = container.menuRepository,
                     cartRepository = container.cartRepository,
+                    analytics = container.analytics,
                 )
             }
         },

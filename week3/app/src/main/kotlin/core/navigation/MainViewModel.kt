@@ -2,8 +2,8 @@ package com.stateoftheapp.soibite.core.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.posthog.PostHog
 import com.stateoftheapp.soibite.cart.data.CartRepository
+import com.stateoftheapp.soibite.core.analytics.Analytics
 import com.stateoftheapp.soibite.market.data.Market
 import com.stateoftheapp.soibite.settings.data.SettingsRepository
 import com.stateoftheapp.soibite.settings.data.Theme
@@ -28,6 +28,7 @@ data class MainUiState(
 class MainViewModel(
     private val settingsRepository: SettingsRepository,
     private val cartRepository: CartRepository,
+    private val analytics: Analytics,
 ) : ViewModel() {
 
     val uiState: StateFlow<MainUiState> = combine(
@@ -51,10 +52,7 @@ class MainViewModel(
     // The user chose a market. The dishes of another market leave the cart.
     fun choose(market: Market) {
         // each next event says the market of the user
-        PostHog.register(
-            key = "market",
-            value = market.name,
-        )
+        analytics.setMarket(name = market.name)
         viewModelScope.launch {
             if (market != uiState.value.market) {
                 cartRepository.clear()

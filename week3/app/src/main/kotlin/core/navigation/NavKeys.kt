@@ -33,3 +33,23 @@ data object MarketsKey : NavKey
 
 @Serializable
 data object SettingsKey : NavKey
+
+// The events that this phone logged: only in the debug build.
+@Serializable
+data object InspectorKey : NavKey
+
+// The name of the screen of a key, for the analytics.
+fun screenName(key: NavKey): String {
+    return when (key) {
+        MenuKey -> "Menu"
+        CartKey -> "Cart"
+        OrdersKey -> "Orders"
+        is DishKey -> "Dish"
+        CheckoutKey -> "Checkout"
+        is OrderKey -> "Order"
+        MarketsKey -> "Markets"
+        SettingsKey -> "Settings"
+        InspectorKey -> "Event inspector"
+        else -> "Unknown"
+    }
+}

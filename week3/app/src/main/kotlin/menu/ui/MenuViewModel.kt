@@ -2,8 +2,9 @@ package com.stateoftheapp.soibite.menu.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.posthog.PostHog
 import com.stateoftheapp.soibite.cart.data.CartRepository
+import com.stateoftheapp.soibite.core.analytics.Analytics
+import com.stateoftheapp.soibite.core.analytics.AppEvent
 import com.stateoftheapp.soibite.menu.data.Category
 import com.stateoftheapp.soibite.menu.data.Dish
 import com.stateoftheapp.soibite.menu.data.MenuRepository
@@ -50,6 +51,7 @@ class MenuViewModel(
     private val marketId: String,
     private val menuRepository: MenuRepository,
     private val cartRepository: CartRepository,
+    private val analytics: Analytics,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MenuUiState>(MenuUiState.Loading)
@@ -87,13 +89,10 @@ class MenuViewModel(
     fun add(dish: Dish) {
         viewModelScope.launch {
             cartRepository.add(dish = dish, quantity = 1)
-            PostHog.capture(
-                event = "add_to_cart",
-                properties = mapOf(
-                    "item_id" to dish.id,
-                    "value" to dish.price,
-                ),
-            )
+            // TODO(step 6): The dish is in the cart.
+            //  Log the event AppEvent.AddToCart: 1 of this dish, for its price.
+            //  Done when: you tap Add of a dish, and the Event inspector has the line add_to_cart
+            //  with the id of the dish, the quantity 1 and its price.
             _added.value = dish
         }
     }
