@@ -89,10 +89,14 @@ class MenuViewModel(
     fun add(dish: Dish) {
         viewModelScope.launch {
             cartRepository.add(dish = dish, quantity = 1)
-            // TODO(step 6): The dish is in the cart.
-            //  Log the event AppEvent.AddToCart: 1 of this dish, for its price.
-            //  Done when: you tap Add of a dish, and the Event inspector has the line add_to_cart
-            //  with the id of the dish, the quantity 1 and its price.
+            // the dish is in the cart
+            analytics.log(
+                AppEvent.AddToCart(
+                    itemId = dish.id,
+                    quantity = 1,
+                    value = dish.price,
+                )
+            )
             _added.value = dish
         }
     }

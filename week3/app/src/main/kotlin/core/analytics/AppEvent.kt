@@ -29,10 +29,17 @@ sealed interface AppEvent {
         )
     }
 
-    // TODO(step 6): Add the event AddToCart, like ViewItem: the user put a dish into his cart.
-    //  Its name is add_to_cart. Its properties are item_id, quantity, value and currency.
-    //  quantity is how many of the dish he added, value is the price of all of them in baht.
-    //  currency is always "THB", as in ViewItem: write it in the class, not in the constructor.
+    // The user put a dish into his cart.
+    // quantity: how many of the dish. value: the price of all of them in baht.
+    data class AddToCart(val itemId: String, val quantity: Int, val value: Int) : AppEvent {
+        override val name: String = "add_to_cart"
+        override val properties: Map<String, Any> = mapOf(
+            "item_id" to itemId,
+            "quantity" to quantity,
+            "value" to value,
+            "currency" to "THB",
+        )
+    }
 
     // The user opened Checkout.
     // value: the price of his cart in baht.
