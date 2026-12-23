@@ -27,6 +27,8 @@ class SoiBiteApplication : Application() {
         config.debug = true
         // each event goes at once; without this line PostHog waits for 20 events
         config.flushAt = 1
+        // our app logs its screens itself: screen_view
+        config.captureScreenViews = false
         PostHogAndroid.setup(context = this, config = config)
     }
 }

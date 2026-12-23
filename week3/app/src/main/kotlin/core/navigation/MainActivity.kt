@@ -111,12 +111,12 @@ fun Screens(
         navigationState.current()
     }
 
-    // TODO(step 8): Log the event AppEvent.ScreenView each time the user sees another screen.
-    //  Use LaunchedEffect with the key of the screen as its key.
-    //  The name of the screen is screenName(key).
-    //  Then, in SoiBiteApplication.kt, set captureScreenViews of the config to false.
-    //  Done when: you run the app, open Settings, then the Event inspector,
-    //  and it has 3 lines screen_view, the newest first: Event inspector, Settings, Menu.
+    // a new key: the user sees another screen
+    LaunchedEffect(key) {
+        analytics.log(
+            AppEvent.ScreenView(screenName = screenName(key))
+        )
+    }
 
     // TODO(step 9): After a configuration change, the same screen must not be logged again.
     //  Keep the key of the screen that was logged last in rememberSaveable, as a String.
