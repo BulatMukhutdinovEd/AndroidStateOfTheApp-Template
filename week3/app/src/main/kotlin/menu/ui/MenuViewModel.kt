@@ -87,10 +87,7 @@ class MenuViewModel(
     fun add(dish: Dish) {
         viewModelScope.launch {
             cartRepository.add(dish = dish, quantity = 1)
-            // TODO(step 2): The dish is in the cart. Send the event add_to_cart to PostHog.
-            //  Hint: PostHog.capture(event = "…")
-            //  Done when: you tap Add 1 time,
-            //  and Logcat with the filter PostHog has 1 new line that ends with 200.
+            PostHog.capture(event = "add_to_cart")
 
             // TODO(step 3): Add 2 properties to your event of step 2, in the same call of capture:
             //  item_id is the id of the dish, value is its price.
