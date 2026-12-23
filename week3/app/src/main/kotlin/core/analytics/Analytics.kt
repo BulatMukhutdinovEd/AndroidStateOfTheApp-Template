@@ -37,9 +37,9 @@ class Analytics {
             time = System.currentTimeMillis(),
         )
         _logged.update { lines -> listOf(line) + lines }
-        // TODO(step 5): Send the event to PostHog: its name and its properties.
-        //  Hint: PostHog.capture(event = …, properties = …)
-        //  Done when: you open a dish, and the event view_item with the id of this dish
-        //  is in Activity of your project.
+        PostHog.capture(
+            event = event.name,
+            properties = event.properties,
+        )
     }
 }
