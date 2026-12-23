@@ -87,6 +87,14 @@ class DishViewModel(
         }
         viewModelScope.launch {
             cartRepository.add(dish = dish, quantity = state.quantity)
+            // the dishes are in the cart
+            analytics.log(
+                AppEvent.AddToCart(
+                    itemId = dish.id,
+                    quantity = state.quantity,
+                    value = dish.price * state.quantity,
+                )
+            )
             _uiState.update { it.copy(added = true) }
         }
     }

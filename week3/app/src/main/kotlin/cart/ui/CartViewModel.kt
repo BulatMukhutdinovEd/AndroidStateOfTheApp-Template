@@ -58,6 +58,14 @@ class CartViewModel(
     fun more(line: CartLine) {
         viewModelScope.launch {
             cartRepository.add(dish = line.dish, quantity = 1)
+            // 1 more of the dish is in the cart
+            analytics.log(
+                AppEvent.AddToCart(
+                    itemId = line.dish.id,
+                    quantity = 1,
+                    value = line.dish.price,
+                )
+            )
         }
     }
 
