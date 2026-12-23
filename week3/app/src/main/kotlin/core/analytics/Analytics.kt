@@ -21,6 +21,22 @@ class Analytics {
     private val _logged = MutableStateFlow<List<LoggedEvent>>(emptyList())
     val logged: StateFlow<List<LoggedEvent>> = _logged.asStateFlow()
 
+    // true: the user lets the app share his events with PostHog.
+    private val _shared = MutableStateFlow(!PostHog.isOptOut())
+    val shared: StateFlow<Boolean> = _shared.asStateFlow()
+
+    // The answer of the user: at the 1st start of the app, or later with the switch in Settings.
+    fun setShared(shared: Boolean) {
+        // TODO(step 12): Tell PostHog the answer of the user:
+        //  call PostHog.optIn() when shared is true, and PostHog.optOut() when it is false.
+        //  Then, in SoiBiteApplication.kt, before the setup, set optOut of the config to true:
+        //  no event goes to PostHog until the user says yes.
+        //  Done when: you uninstall the app, run it again and choose a market.
+        //  While the panel Share usage data? is open, Logcat with the filter PostHog
+        //  gets no new line that ends with 200. Then you tap Share, and such a line comes.
+        _shared.value = shared
+    }
+
     // The market of the user.
     // After this call PostHog adds it to each event, as the property market.
     fun setMarket(name: String) {

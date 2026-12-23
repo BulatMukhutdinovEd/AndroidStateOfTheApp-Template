@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonShapes
@@ -58,6 +60,7 @@ fun SettingsScreen(
             initializer {
                 SettingsViewModel(
                     settingsRepository = container.settingsRepository,
+                    analytics = container.analytics,
                 )
             }
         },
@@ -68,6 +71,7 @@ fun SettingsScreen(
         state = state,
         onBack = onBack,
         onTheme = { viewModel.setTheme(it) },
+        onShared = { viewModel.setShared(it) },
         onInspector = onInspector,
         modifier = modifier,
     )
@@ -79,6 +83,7 @@ fun SettingsContent(
     state: SettingsUiState,
     onBack: () -> Unit,
     onTheme: (Theme) -> Unit,
+    onShared: (Boolean) -> Unit,
     onInspector: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,6 +107,12 @@ fun SettingsContent(
                     theme = state.theme,
                     onTheme = onTheme,
                 )
+                Spacer(Modifier.height(12.dp))
+                SectionTitle(stringResource(R.string.privacy))
+                ShareRow(
+                    shared = state.shared,
+                    onShared = onShared,
+                )
                 // the tools of the developers are not in the build for the users
                 if (BuildConfig.DEBUG) {
                     Spacer(Modifier.height(12.dp))
@@ -109,6 +120,46 @@ fun SettingsContent(
                     InspectorRow(onClick = onInspector)
                 }
             }
+        }
+    }
+}
+
+// The switch Share usage data: what the app sends, what the data is for, and what we never send.
+// The whole row is the switch: a tap anywhere on it changes the choice.
+@Composable
+fun ShareRow(
+    shared: Boolean,
+    onShared: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Panel(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .toggleable(
+                    value = shared,
+                    role = Role.Switch,
+                    onValueChange = onShared,
+                )
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.share_usage_data),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.share_usage_data_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // the row takes the taps, so the switch itself has no onCheckedChange
+            Switch(
+                checked = shared,
+                onCheckedChange = null,
+            )
         }
     }
 }

@@ -2,6 +2,7 @@ package com.stateoftheapp.soibite.settings.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.stateoftheapp.soibite.market.data.Market
@@ -20,9 +21,10 @@ enum class Theme {
 // dataStore: the file of the settings, as keys and values.
 class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
-    // The keys of the settings in the file: the value of each is a String.
+    // The keys of the settings in the file: 2 values are a String, and answered is a Boolean.
     private val themeKey = stringPreferencesKey("theme")
     private val marketKey = stringPreferencesKey("market")
+    private val answeredKey = booleanPreferencesKey("answered")
 
     // The theme that the user chose, and dark until he chooses;
     // the flow emits a new value after each change.
@@ -43,6 +45,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             markets.find { it.id == id }
         }
 
+    // true: the user answered the question Share usage data?, so the app does not ask again.
+    // The answer itself, yes or no, is in the library of PostHog.
+    val answered: Flow<Boolean> = dataStore.data
+        .map { preferences -> preferences[answeredKey] ?: false }
+
     suspend fun setTheme(theme: Theme) {
         dataStore.edit { preferences ->
             preferences[themeKey] = theme.name
@@ -52,6 +59,12 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     suspend fun setMarket(market: Market) {
         dataStore.edit { preferences ->
             preferences[marketKey] = market.id
+        }
+    }
+
+    suspend fun setAnswered() {
+        dataStore.edit { preferences ->
+            preferences[answeredKey] = true
         }
     }
 }

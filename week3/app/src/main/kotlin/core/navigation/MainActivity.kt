@@ -39,6 +39,7 @@ import com.stateoftheapp.soibite.market.ui.MarketsScreen
 import com.stateoftheapp.soibite.menu.ui.MenuScreen
 import com.stateoftheapp.soibite.order.ui.OrderScreen
 import com.stateoftheapp.soibite.order.ui.OrdersScreen
+import com.stateoftheapp.soibite.settings.ui.ConsentPanel
 import com.stateoftheapp.soibite.settings.ui.InspectorScreen
 import com.stateoftheapp.soibite.settings.ui.SettingsScreen
 
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
 }
 
 // The whole app: its theme, then the list of the markets or the screens of the chosen market.
+// Over the 1st menu of a new user, the panel Share usage data? stays until he answers it.
 @Composable
 fun SoiBiteApp(
     container: AppContainer = appContainer(),
@@ -79,11 +81,19 @@ fun SoiBiteApp(
                     .background(MaterialTheme.colorScheme.background)
             )
         } else {
+            // true: the user is on the menu, but he did not answer the question yet
+            val asking = market != null && !state.answered
             Screens(
                 market = state.market,
                 inCart = state.inCart,
+                asking = asking,
                 onMarket = { viewModel.choose(it) },
             )
+            if (asking) {
+                ConsentPanel(
+                    onAnswer = { share -> viewModel.answer(share) },
+                )
+            }
         }
     }
 }
@@ -91,11 +101,13 @@ fun SoiBiteApp(
 // The screens of SoiBite and the way between them.
 // market: the market of the user; null: he did not choose one yet, so he sees the list of markets.
 // inCart: how many dishes the cart has. onMarket: the user chose a market.
+// asking: the panel Share usage data? is over the menu.
 // analytics: the analytics of the app, from its container.
 @Composable
 fun Screens(
     market: Market?,
     inCart: Int,
+    asking: Boolean,
     onMarket: (Market) -> Unit,
     analytics: Analytics = appContainer().analytics,
 ) {
@@ -113,9 +125,9 @@ fun Screens(
 
     // The key of the screen that is logged. rememberSaveable keeps it over a configuration change.
     var loggedKey by rememberSaveable { mutableStateOf("") }
-    // a new key: the user sees another screen
-    LaunchedEffect(key) {
-        if (key.toString() != loggedKey) {
+    // a new key: the user sees another screen. The menu under the panel is logged after his answer.
+    LaunchedEffect(key, asking) {
+        if (!asking && key.toString() != loggedKey) {
             analytics.log(
                 AppEvent.ScreenView(screenName = screenName(key))
             )

@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -28,6 +30,9 @@ import com.stateoftheapp.soibite.R
 import com.stateoftheapp.soibite.appContainer
 import com.stateoftheapp.soibite.core.analytics.Analytics
 import com.stateoftheapp.soibite.core.analytics.LoggedEvent
+import com.stateoftheapp.soibite.core.ui.CheckIcon
+import com.stateoftheapp.soibite.core.ui.InfoIcon
+import com.stateoftheapp.soibite.core.ui.Panel
 import com.stateoftheapp.soibite.core.ui.TopRow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.Instant
@@ -42,6 +47,9 @@ class InspectorViewModel(
 
     // The events that the app logged since it started, the newest first.
     val events: StateFlow<List<LoggedEvent>> = analytics.logged
+
+    // true: the user lets the app share his events with PostHog.
+    val shared: StateFlow<Boolean> = analytics.shared
 }
 
 // The Event inspector: the events that this phone logged, the newest first.
@@ -63,8 +71,10 @@ fun InspectorScreen(
     ),
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
+    val shared by viewModel.shared.collectAsStateWithLifecycle()
     InspectorContent(
         events = events,
+        shared = shared,
         onBack = onBack,
         modifier = modifier,
     )
@@ -74,6 +84,7 @@ fun InspectorScreen(
 @Composable
 fun InspectorContent(
     events: List<LoggedEvent>,
+    shared: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -86,6 +97,10 @@ fun InspectorContent(
             TopRow(
                 title = stringResource(R.string.event_inspector),
                 onBack = onBack,
+            )
+            SharedBanner(
+                shared = shared,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
             if (events.isEmpty()) {
                 Text(
@@ -102,6 +117,46 @@ fun InspectorContent(
                     EventRow(line = line)
                     HorizontalDivider()
                 }
+            }
+        }
+    }
+}
+
+// The banner of the Event inspector: where the events of the list go.
+@Composable
+fun SharedBanner(shared: Boolean, modifier: Modifier = Modifier) {
+    Panel(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = if (shared) {
+                    CheckIcon
+                } else {
+                    InfoIcon
+                },
+                contentDescription = null,
+            )
+            Column {
+                Text(
+                    text = if (shared) {
+                        stringResource(R.string.shared_title)
+                    } else {
+                        stringResource(R.string.not_shared_title)
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = if (shared) {
+                        stringResource(R.string.shared_text)
+                    } else {
+                        stringResource(R.string.not_shared_text)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

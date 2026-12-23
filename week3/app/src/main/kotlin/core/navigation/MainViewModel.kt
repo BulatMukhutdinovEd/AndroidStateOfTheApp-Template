@@ -18,6 +18,8 @@ data class MainUiState(
     // true: the settings are not read yet.
     val loading: Boolean = true,
     val theme: Theme = Theme.DARK,
+    // true: the user answered the question Share usage data?
+    val answered: Boolean = false,
     // The market of the user; null: he did not choose a market yet.
     val market: Market? = null,
     // How many dishes the cart has.
@@ -33,12 +35,14 @@ class MainViewModel(
 
     val uiState: StateFlow<MainUiState> = combine(
         settingsRepository.theme,
+        settingsRepository.answered,
         settingsRepository.market,
         cartRepository.lines,
-    ) { theme, market, lines ->
+    ) { theme, answered, market, lines ->
         MainUiState(
             loading = false,
             theme = theme,
+            answered = answered,
             market = market,
             inCart = lines.sumOf { it.quantity },
         )
@@ -48,6 +52,14 @@ class MainViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = MainUiState(),
         )
+
+    // The user answered the question Share usage data?
+    fun answer(share: Boolean) {
+        analytics.setShared(share)
+        viewModelScope.launch {
+            settingsRepository.setAnswered()
+        }
+    }
 
     // The user chose a market. The dishes of another market leave the cart.
     fun choose(market: Market) {

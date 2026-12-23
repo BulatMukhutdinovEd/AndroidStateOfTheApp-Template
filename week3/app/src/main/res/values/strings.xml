@@ -81,6 +81,19 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 
+    <string name="consent_title">Share usage data?</string>
+    <string name="consent_later">You can change your answer in Settings at any time.</string>
+    <string name="share">Share</string>
+    <string name="dont_share">Don\'t share</string>
+
+    <string name="privacy">Privacy</string>
+    <string name="share_usage_data">Share usage data</string>
+    <string name="share_usage_data_text">The app sends which screens you open and what you tap. It shows us where people stop before they order. We never send your name or your note for the kitchen.</string>
+    <string name="shared_title">Usage data is shared</string>
+    <string name="shared_text">These events go to PostHog.</string>
+    <string name="not_shared_title">Usage data is not shared</string>
+    <string name="not_shared_text">These events stay on this phone.</string>
+
     <string name="debug_build">Debug build</string>
     <string name="event_inspector">Event inspector</string>
     <string name="event_inspector_text">The events of this phone</string>
