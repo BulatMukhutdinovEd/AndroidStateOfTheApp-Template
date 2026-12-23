@@ -1,0 +1,35 @@
+package com.stateoftheapp.soibite.core.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+// The keys of the screens of SoiBite: the back stack holds keys, and each key has its screen.
+
+// The 3 tabs.
+@Serializable
+data object MenuKey : NavKey
+
+@Serializable
+data object CartKey : NavKey
+
+@Serializable
+data object OrdersKey : NavKey
+
+// The screen of one dish: the key holds only the id of the dish.
+@Serializable
+data class DishKey(val id: String) : NavKey
+
+// The screen where the user places his order.
+@Serializable
+data object CheckoutKey : NavKey
+
+// The screen of one order: the key holds only the id of the order.
+@Serializable
+data class OrderKey(val id: Long) : NavKey
+
+// The list of the markets, when the user changes his market.
+@Serializable
+data object MarketsKey : NavKey
+
+@Serializable
+data object SettingsKey : NavKey

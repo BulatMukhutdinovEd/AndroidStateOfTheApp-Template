@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.androidx.room3) apply false
 }
 
 // "LN: Step M" (the Run configurations in .run/, a folder for each lecture): if you fall behind, this saves your work
@@ -79,6 +81,12 @@ tasks.register("jumpToStep") {
             val gap = if (text.isEmpty() || text.endsWith("\n")) "" else "\n"
             properties.appendText("${gap}googleBooksKey=\n")
         }
+        // from lecture 11 on, the line for your token of PostHog; a line that is there stays, with your token
+        val textNow = if (properties.isFile) properties.readText() else ""
+        if (n >= 11 && !Regex("(?m)^posthogKey\\s*=").containsMatchIn(textNow)) {
+            val gap = if (textNow.isEmpty() || textNow.endsWith("\n")) "" else "\n"
+            properties.appendText("${gap}posthogKey=\n")
+        }
         println("Done: the code of $tag is in place.")
         if (kept.isNotEmpty()) {
             println("Your own files stay: ${kept.keys.joinToString { it.substringAfterLast('/') }}.")
@@ -88,3 +96,6 @@ tasks.register("jumpToStep") {
         println("If Android Studio shows Sync Now, click it.")
     }
 }
+
+// "L11: Sample users": the events of made-up users for the funnel of lecture 11.
+apply(from = "gradle/sample-users.gradle.kts")
