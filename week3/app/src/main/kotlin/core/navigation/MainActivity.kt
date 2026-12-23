@@ -111,20 +111,17 @@ fun Screens(
         navigationState.current()
     }
 
+    // The key of the screen that is logged. rememberSaveable keeps it over a configuration change.
+    var loggedKey by rememberSaveable { mutableStateOf("") }
     // a new key: the user sees another screen
     LaunchedEffect(key) {
-        analytics.log(
-            AppEvent.ScreenView(screenName = screenName(key))
-        )
+        if (key.toString() != loggedKey) {
+            analytics.log(
+                AppEvent.ScreenView(screenName = screenName(key))
+            )
+            loggedKey = key.toString()
+        }
     }
-
-    // TODO(step 9): After a configuration change, the same screen must not be logged again.
-    //  Keep the key of the screen that was logged last in rememberSaveable, as a String.
-    //  It starts as an empty String, and the String of a key is key.toString().
-    //  Change the LaunchedEffect of step 8: log the event only when the key of the screen
-    //  is not the saved one, and then save the key.
-    //  Done when: you open the Event inspector and turn the phone to its side:
-    //  the list gets no new line.
 
     Scaffold(
         bottomBar = {
