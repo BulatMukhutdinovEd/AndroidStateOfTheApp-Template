@@ -19,15 +19,15 @@ class SoiBiteApplication : Application() {
     // Android calls this 1 time, when the app starts.
     override fun onCreate() {
         super.onCreate()
-        // TODO(step 1): Set up PostHog, so the app can send events to your project.
-        //  Make the config of PostHog: the token is BuildConfig.POSTHOG_KEY,
-        //  the host is BuildConfig.POSTHOG_HOST. In the config, set debug to true and flushAt to 1.
-        //  Then call the setup of PostHog with this app and the config.
-        //  Hint: val config = PostHogAndroidConfig(projectToken = …, host = …)
-        //  Hint: config.debug = …
-        //  Hint: PostHogAndroid.setup(context = …, config = …)
-        //  Done when: you run the app,
-        //  and Logcat with the filter PostHog has a line that ends with 200.
+        val config = PostHogAndroidConfig(
+            projectToken = BuildConfig.POSTHOG_KEY,
+            host = BuildConfig.POSTHOG_HOST,
+        )
+        // PostHog writes what it does into Logcat
+        config.debug = true
+        // each event goes at once; without this line PostHog waits for 20 events
+        config.flushAt = 1
+        PostHogAndroid.setup(context = this, config = config)
     }
 }
 
