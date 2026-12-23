@@ -50,13 +50,11 @@ class MainViewModel(
 
     // The user chose a market. The dishes of another market leave the cart.
     fun choose(market: Market) {
-        // TODO(step 3): Tell PostHog to add 1 property to each next event:
-        //  its name is market, its value is the name of the market that the user chose.
-        //  Hint: PostHog.register(key = "…", value = …)
-        //  Done when: you run the app, tap the name of the market at the top of the menu,
-        //  choose a market and tap Add, and after a few minutes the new event add_to_cart
-        //  in Activity of your project shows market with the name of this market.
-
+        // each next event says the market of the user
+        PostHog.register(
+            key = "market",
+            value = market.name,
+        )
         viewModelScope.launch {
             if (market != uiState.value.market) {
                 cartRepository.clear()
