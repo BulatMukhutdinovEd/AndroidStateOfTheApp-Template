@@ -139,7 +139,7 @@ private val soiBiteTypography = Typography(
 // theme: the choice of the user in Settings.
 @Composable
 fun SoiBiteTheme(
-    theme: Theme = Theme.SYSTEM,
+    theme: Theme = Theme.DARK,
     content: @Composable () -> Unit,
 ) {
     val dark = when (theme) {

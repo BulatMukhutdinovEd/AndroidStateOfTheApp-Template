@@ -24,12 +24,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private val themeKey = stringPreferencesKey("theme")
     private val marketKey = stringPreferencesKey("market")
 
-    // The theme that the user chose; the flow emits a new value after each change.
+    // The theme that the user chose, and dark until he chooses;
+    // the flow emits a new value after each change.
     val theme: Flow<Theme> = dataStore.data
         .map { preferences ->
             val name = preferences[themeKey]
             if (name == null) {
-                Theme.SYSTEM
+                Theme.DARK
             } else {
                 Theme.valueOf(name)
             }

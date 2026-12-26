@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 // What the Settings screen shows.
 data class SettingsUiState(
-    val theme: Theme = Theme.SYSTEM,
+    val theme: Theme = Theme.DARK,
 )
 
 // The ViewModel of the Settings screen.

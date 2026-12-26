@@ -2,6 +2,7 @@ package com.stateoftheapp.soibite.core.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.posthog.PostHog
 import com.stateoftheapp.soibite.cart.data.CartRepository
 import com.stateoftheapp.soibite.market.data.Market
 import com.stateoftheapp.soibite.settings.data.SettingsRepository
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
 data class MainUiState(
     // true: the settings are not read yet.
     val loading: Boolean = true,
-    val theme: Theme = Theme.SYSTEM,
+    val theme: Theme = Theme.DARK,
     // The market of the user; null: he did not choose a market yet.
     val market: Market? = null,
     // How many dishes the cart has.
@@ -49,6 +50,13 @@ class MainViewModel(
 
     // The user chose a market. The dishes of another market leave the cart.
     fun choose(market: Market) {
+        // TODO(step 3): Tell PostHog to add 1 property to each next event:
+        //  its name is market, its value is the name of the market that the user chose.
+        //  Hint: PostHog.register(key = "…", value = …)
+        //  Done when: you run the app, tap the name of the market at the top of the menu,
+        //  choose a market and tap Add, and after a few minutes the new event add_to_cart
+        //  in Activity of your project shows market with the name of this market.
+
         viewModelScope.launch {
             if (market != uiState.value.market) {
                 cartRepository.clear()

@@ -15,11 +15,12 @@ import java.util.Properties
 class SampleDish(val id: String, val price: Int)
 
 // A market and how its made-up users behave.
+// picks: the dishes that they open and add. A dish that they pick more often is in the list more times.
 // users: how many open the menu. add: how many of them add a dish. checkout: how many open Checkout.
 // purchase: how many place the order. failed: how many see "The order did not go through".
 class SampleMarket(
     val name: String,
-    val dishes: List<SampleDish>,
+    val picks: List<SampleDish>,
     val users: Int,
     val add: Int,
     val checkout: Int,
@@ -42,21 +43,23 @@ tasks.register("sampleUsers") {
             throw GradleException("There is no token. Put it into local.properties: posthogKey=…")
         }
 
-        val grill = listOf(
-            SampleDish("satay", 75),
-            SampleDish("prawn", 220),
-            SampleDish("mango", 90),
-            SampleDish("milktea", 45),
-        )
-        val all = listOf(
-            SampleDish("padthai", 80),
-            SampleDish("krapao", 70),
-            SampleDish("somtam", 60),
-        ) + grill
+        val padthai = SampleDish("padthai", 80)
+        val krapao = SampleDish("krapao", 70)
+        val somtam = SampleDish("somtam", 60)
+        val satay = SampleDish("satay", 75)
+        val prawn = SampleDish("prawn", 220)
+        val mango = SampleDish("mango", 90)
+        val milktea = SampleDish("milktea", 45)
         val markets = listOf(
             SampleMarket(
                 name = "Lantern Market",
-                dishes = all,
+                picks = List(10) { padthai } +
+                    List(8) { krapao } +
+                    List(7) { somtam } +
+                    List(6) { satay } +
+                    List(2) { prawn } +
+                    mango +
+                    milktea,
                 users = 5000,
                 add = 1400,
                 checkout = 1190,
@@ -65,7 +68,10 @@ tasks.register("sampleUsers") {
             ),
             SampleMarket(
                 name = "River Market",
-                dishes = grill,
+                picks = List(3) { satay } +
+                    prawn +
+                    List(4) { mango } +
+                    List(3) { milktea },
                 users = 3000,
                 add = 1650,
                 checkout = 1400,
@@ -96,7 +102,7 @@ tasks.register("sampleUsers") {
                 var at = now - 600 - ((userNumber * 7919L) % spreadMinutes) * 60
                 events += event("screen_view", user, at, market.name, """"screen_name":"Menu"""")
                 // every 3rd user opens a dish
-                val dish = market.dishes[userNumber % market.dishes.size]
+                val dish = market.picks[userNumber % market.picks.size]
                 if (userNumber % 3 == 0) {
                     at += 15
                     events += event("screen_view", user, at, market.name, """"screen_name":"Dish"""")
@@ -112,7 +118,7 @@ tasks.register("sampleUsers") {
                 var total = 0
                 val dishes = 1 + userNumber % 2
                 for (n in 0 until dishes) {
-                    val added = market.dishes[(userNumber + n) % market.dishes.size]
+                    val added = market.picks[(userNumber + n) % market.picks.size]
                     at += 20
                     total += added.price
                     events += event(
