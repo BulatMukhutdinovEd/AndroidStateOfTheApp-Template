@@ -92,11 +92,11 @@ class MenuViewModel(
             //  Done when: you tap Add 1 time,
             //  and Logcat with the filter PostHog has 1 new line that ends with 200.
 
-            // TODO(step 3): Add 3 properties to your event of step 2, in the same call of capture:
-            //  item_id is the id of the dish, value is its price, currency is "THB".
+            // TODO(step 3): Add 2 properties to your event of step 2, in the same call of capture:
+            //  item_id is the id of the dish, value is its price.
             //  Hint: PostHog.capture(event = "…", properties = mapOf("…" to …, "…" to …))
             //  Done when: you tap Add 1 time,
-            //  and the new event add_to_cart in Activity of your project shows the 3 properties.
+            //  and the new event add_to_cart in Activity of your project shows the 2 properties.
             _added.value = dish
         }
     }
