@@ -42,11 +42,15 @@ fun NotifyMe(
     // true: Android does not ask any more, only Settings can turn the notifications on
     var off by rememberSaveable { mutableStateOf(false) }
 
-    // TODO(step 4), part 1: Make the launcher that asks the user for the notifications.
-    //  When the user allows them, call notifyWhenReady: it prepares the notification.
-    //  When he does not, set off to true, but only if Android cannot ask again.
-    //  Hint: the function canAskForNotifications is below, in this file.
-    //  Look at: cameraLauncher in the file ScanCode.kt.
+    val notificationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { allowed ->
+        if (allowed) {
+            notifyWhenReady()
+        } else if (!canAskForNotifications(activity)) {
+            off = true
+        }
+    }
 
     // The user can turn the notifications on in Settings and come back.
     LifecycleResumeEffect(Unit) {
@@ -61,15 +65,13 @@ fun NotifyMe(
         waiting = waiting,
         off = off,
         onTap = {
-            // TODO(step 4), part 2: The user tapped Notify me.
-            //  When the notifications are already allowed, call notifyWhenReady.
-            //  When they are not, start your launcher: it asks for the permission.
-            //  Hint: the function notificationsAllowed is below, in this file.
-            //  Hint: call launch(…) of your launcher with the same permission
-            //  that notificationsAllowed checks: Manifest.permission.POST_NOTIFICATIONS.
-            //  Done when: you place an order, tap Notify me and allow the notifications,
-            //  and 5 to 10 seconds after your tap the notification Order … is ready opens.
-            //  Tap Notify me in the 1st minute after the order: later the card is gone.
+            if (notificationsAllowed(context)) {
+                notifyWhenReady()
+            } else {
+                notificationLauncher.launch(
+                    Manifest.permission.POST_NOTIFICATIONS,
+                )
+            }
         },
         onSettings = { openAppSettings(context) },
         modifier = modifier,
