@@ -25,16 +25,20 @@ fun openGoogleScanner(
     onMarket: (Market) -> Unit,
     onProblem: (GoogleProblem) -> Unit,
 ) {
-    // TODO(step 8), part 1: Open the scanner of Google and use the text that it returns.
-    //  Make the options: the scanner looks only for QR codes, Barcode.FORMAT_QR_CODE.
-    //  Get the scanner with these options and start it.
-    //  When it read a code, find the market of its text with the function marketOfCode.
-    //  When it returns null, there is no such market: call onProblem with WRONG_CODE.
-    //  When it returns a market, call onMarket.
-    //  When the scanner fails, call onProblem with NOT_OPEN.
-    //  Hint: GmsBarcodeScannerOptions.Builder().setBarcodeFormats(…).build()
-    //  Hint: GmsBarcodeScanning.getClient(context, …).startScan()
-    //  Hint: .addOnSuccessListener { barcode -> … } and .addOnFailureListener { … }
-    //  Hint: barcode.rawValue is the text of the code. Its type is String?, so use orEmpty().
-    //  Then open the file ScanCode.kt and do TODO(step 8), part 2 there.
+    val options = GmsBarcodeScannerOptions.Builder()
+        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+        .build()
+    GmsBarcodeScanning.getClient(context, options)
+        .startScan()
+        .addOnSuccessListener { barcode ->
+            val market = marketOfCode(barcode.rawValue.orEmpty())
+            if (market == null) {
+                onProblem(GoogleProblem.WRONG_CODE)
+            } else {
+                onMarket(market)
+            }
+        }
+        .addOnFailureListener {
+            onProblem(GoogleProblem.NOT_OPEN)
+        }
 }

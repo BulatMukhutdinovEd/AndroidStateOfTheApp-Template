@@ -101,22 +101,15 @@ fun ScanCode(
     ScanCodeContent(
         cameraState = cameraState,
         onTap = {
-            if (cameraAllowed(context)) {
-                openScanner()
-            } else {
-                cameraLauncher.launch(Manifest.permission.CAMERA)
-            }
+            when (flags.scannerType()) {
+                ScannerType.OUR -> if (cameraAllowed(context)) {
+                    openScanner()
+                } else {
+                    cameraLauncher.launch(Manifest.permission.CAMERA)
+                }
 
-            // TODO(step 8), part 2: Open our own scanner or the scanner of Google.
-            //  flags.scannerType() says which one. For now it always returns GOOGLE.
-            //  OUR: open our own scanner. Your code in onTap does it now: move it into this branch.
-            //  GOOGLE: call openGoogle. This function is ready, in this file.
-            //  Hint: when (flags.scannerType()) { … }
-            //  Done when: you tap Scan the code, and the scanner of Google opens
-            //  with no question about the camera.
-            //  Point the camera at the sign on the wall: the menu of Lantern Market opens.
-            //  If you see the card The scanner did not open, wait 1 minute and tap again:
-            //  the phone still downloads the scanner.
+                ScannerType.GOOGLE -> openGoogle()
+            }
         },
         onSettings = { openAppSettings(context) },
         modifier = modifier,
