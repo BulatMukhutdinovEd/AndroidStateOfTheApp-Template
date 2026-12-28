@@ -58,12 +58,16 @@ class CartViewModelTest {
         }
     }
 
-    // TODO(step 6): Write a test: after a tap on plus, the total grows.
-    //  Put 2 som tam into the cart with repository.restore(line).
-    //  Read uiState with the function test, and check that the 1st total is 120.
-    //  Then, in the same block, call more with the line and check that the next total is 180.
-    //  Name the test plusChangesTheTotal.
-    //  Hint: each call of awaitItem waits for the next state.
-    //  Look at: the test theStateHasTheTotal above.
-    //  Done when: all the tests of CartViewModelTest are green.
+    @Test
+    fun plusChangesTheTotal() = runTest {
+        repository.restore(line)
+
+        viewModel.uiState.test {
+            assertEquals(expected = 120, actual = awaitItem().total)
+
+            viewModel.more(line)
+
+            assertEquals(expected = 180, actual = awaitItem().total)
+        }
+    }
 }
