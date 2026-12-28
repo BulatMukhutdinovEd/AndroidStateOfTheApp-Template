@@ -44,15 +44,18 @@ class CartScreenTest {
         assertTrue(opened)
     }
 
-    // TODO(step 7): Write a test: 2 dishes are in the cart, and a tap on plus changes the total.
-    //  Open the cart with 2 dishes: call the ready function openCart, below in this file.
-    //  Check that the text ฿135 is displayed.
-    //  Tap the button plus of som tam, and check that the text ฿195 is displayed.
-    //  Name the test plusChangesTheTotalOnTheScreen.
-    //  Hint: the button has no text. Its words for TalkBack are "Add one Som tam":
-    //  composeRule.onNodeWithContentDescription("…").performClick()
-    //  Look at: the test theEmptyCartOpensTheMenu above.
-    //  Done when: both tests of CartScreenTest are green.
+    @Test
+    fun plusChangesTheTotalOnTheScreen() {
+        openCart()
+
+        composeRule.onNodeWithText("฿135").assertIsDisplayed()
+
+        composeRule
+            .onNodeWithContentDescription("Add one Som tam")
+            .performClick()
+
+        composeRule.onNodeWithText("฿195").assertIsDisplayed()
+    }
 
     // Shows the cart with 2 dishes: 1 som tam and 1 satay, 60 + 75 = 135 baht.
     // After a tap on plus, the cart has 1 som tam more.
