@@ -111,13 +111,11 @@ class OrderViewModel(
     // A tap on Order again: the dishes of this order go into the cart.
     fun orderAgain() {
         val old = order.value ?: return
-        // TODO(step 8): Tell the reports about crashes which order this is and what the app does.
-        //  Set the key order_id to the id of this order, old.order.id, as a text.
-        //  Set the key dishes to the ids of its dishes, as 1 text: "satay, coconut".
-        //  Log the line "Order again".
-        //  Hint: the functions setKey and log of crashReports. toString() makes a text of a number.
-        //  Hint: old.lines.joinToString { … } makes 1 text of a list. The id of a dish is it.dishId.
-        //  Done when: the app crashes again, and its new report in Crashlytics has your 2 keys.
+
+        crashReports.setKey(name = "order_id", value = old.order.id.toString())
+        crashReports.setKey(name = "dishes", value = old.lines.joinToString { it.dishId })
+        crashReports.log("Order again")
+
         viewModelScope.launch {
             try {
                 val market = markets.first { it.name == old.order.marketName }
