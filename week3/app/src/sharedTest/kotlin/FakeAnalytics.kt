@@ -25,8 +25,6 @@ class FakeAnalytics : Analytics {
     }
 
     override fun log(event: AppEvent) {
-        // TODO(step 5), part 1: Remember the event: put it at the end of the list events.
-        //  Hint: a List does not change. Make a new list with + and write it into events.
-        //  Then open the file CartViewModelTest.kt and do TODO(step 5), part 2 there.
+        events = events + event
     }
 }

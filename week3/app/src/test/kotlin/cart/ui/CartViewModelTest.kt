@@ -34,14 +34,20 @@ class CartViewModelTest {
         )
     }
 
-    // TODO(step 5), part 2: Write a test: a tap on plus logs the event add_to_cart 1 time.
-    //  Call the function more of viewModel with the ready line: 2 som tam. Plus adds 1 more.
-    //  Then check that analytics.events is a list with 1 event, AppEvent.AddToCart:
-    //  the id of som tam, the quantity 1 (only the new dish) and the value 60 (its price).
-    //  Name the test plusLogsAddToCart. It needs no runTest.
-    //  Hint: assertEquals can compare 2 lists: listOf(…) and analytics.events.
-    //  Look at: AddToCart in AppEvent.kt, it has the names of the parameters.
-    //  Done when: your test is green.
+    @Test
+    fun plusLogsAddToCart() {
+        viewModel.more(line)
+
+        val expected = listOf(
+            AppEvent.AddToCart(
+                itemId = line.dish.id,
+                quantity = 1,
+                value = line.dish.price,
+            )
+        )
+
+        assertEquals(expected, analytics.events)
+    }
 
     @Test
     fun theStateHasTheTotal() = runTest {
