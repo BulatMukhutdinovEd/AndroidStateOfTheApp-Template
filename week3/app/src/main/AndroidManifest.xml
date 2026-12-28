@@ -3,9 +3,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- TODO(step 1): The scanner needs the camera: remove the comment marks around the next line.
-         Then open the file ScanCode.kt and do the 2 parts of TODO(step 1) there. -->
-    <!-- <uses-permission android:name="android.permission.CAMERA" /> -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- TODO(step 4): Let the app send notifications: remove the comment marks around the next line.
          Then open the file NotifyMe.kt and do the 2 parts of TODO(step 4) there. -->
     <!-- <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> -->

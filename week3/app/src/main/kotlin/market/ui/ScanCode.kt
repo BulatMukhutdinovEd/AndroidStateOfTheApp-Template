@@ -66,11 +66,13 @@ fun ScanCode(
     // what went wrong with the scanner of Google; null: nothing
     var googleProblem by rememberSaveable { mutableStateOf<GoogleProblem?>(null) }
 
-    // TODO(step 1), part 1: Make the launcher that asks the user for the camera.
-    //  When the user allows it, open the scanner: call openScanner.
-    //  Hint: val cameraLauncher = rememberLauncherForActivityResult(
-    //      contract = ActivityResultContracts.RequestPermission(),
-    //  ) { allowed -> … }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { allowed ->
+        if (allowed) {
+            openScanner()
+        }
+    }
 
     // TODO(step 2): The user can say no. Then the screen must say why the app needs the camera.
     //  In your launcher, add the case when the camera is not allowed:
@@ -117,14 +119,11 @@ fun ScanCode(
     ScanCodeContent(
         cameraState = cameraState,
         onTap = {
-            // TODO(step 1), part 2: The user tapped Scan the code.
-            //  When the camera is already allowed, open the scanner: call openScanner.
-            //  When it is not, start the launcher: it asks for the camera permission.
-            //  Hint: the function cameraAllowed is below, in this file.
-            //  Hint: call cameraLauncher.launch(…) with the permission that cameraAllowed checks:
-            //  Manifest.permission.CAMERA.
-            //  Done when: you tap Scan the code, Android asks for the camera,
-            //  and after a tap on While using the app the scanner opens.
+            if (cameraAllowed(context)) {
+                openScanner()
+            } else {
+                cameraLauncher.launch(Manifest.permission.CAMERA)
+            }
 
             // TODO(step 8), part 2: Open our own scanner or the scanner of Google.
             //  flags.scannerType() says which one. For now it always returns GOOGLE.
