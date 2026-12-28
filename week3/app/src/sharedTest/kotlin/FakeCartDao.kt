@@ -28,9 +28,7 @@ class FakeCartDao : CartDao {
     }
 
     override suspend fun remove(dishId: String) {
-        // TODO(step 3): Take the row of this dish out of the list rows.
-        //  Look at: the function put above.
-        //  Done when: the test theLastOneTakesTheLineOut of CartRepositoryTest is green.
+        rows.update { old -> old.filter { it.dish.id != dishId } }
     }
 
     override suspend fun clear() {
