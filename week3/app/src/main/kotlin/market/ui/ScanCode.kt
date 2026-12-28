@@ -71,24 +71,20 @@ fun ScanCode(
     ) { allowed ->
         if (allowed) {
             openScanner()
-        } else {
+        } else if (canAskAgain(activity)) {
             cameraState = CameraState.REFUSED
+        } else {
+            cameraState = CameraState.OFF
         }
     }
 
-    // TODO(step 3), part 1: After 2 refusals Android does not ask any more.
-    //  In your launcher, when the camera is not allowed, look if Android can ask again.
-    //  When it can, set cameraState to REFUSED, as now. When it cannot, set it to OFF.
-    //  Hint: the function canAskAgain is below, in this file.
-
-    // TODO(step 3), part 2: The user can turn the camera on in Settings and come back.
-    //  Each time the user comes back to this screen, look if the camera is allowed.
-    //  When it is, set cameraState to READY.
-    //  Hint: LifecycleResumeEffect(Unit) { …; onPauseOrDispose { } }
-    //  Done when: you say no 2 times (the 2nd time after a tap on Continue)
-    //  and see the card The camera is off for SoiBite.
-    //  Then in Settings, tap Permissions, Camera, Allow only while using the app, and come back:
-    //  the button Scan the code is there again.
+    // The user can turn the camera on in Settings and come back.
+    LifecycleResumeEffect(Unit) {
+        if (cameraAllowed(context)) {
+            cameraState = CameraState.READY
+        }
+        onPauseOrDispose { }
+    }
 
     // TODO(step 7), part 2: Log the answer of the user.
     //  In your launcher, before the if, log the event CameraAnswered. Give it the answer: allowed.
