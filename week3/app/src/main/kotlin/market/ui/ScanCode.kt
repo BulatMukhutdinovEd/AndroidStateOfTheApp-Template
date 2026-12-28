@@ -69,6 +69,7 @@ fun ScanCode(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { allowed ->
+        analytics.log(AppEvent.CameraAnswered(allowed = allowed))
         if (allowed) {
             openScanner()
         } else if (canAskAgain(activity)) {
@@ -85,15 +86,6 @@ fun ScanCode(
         }
         onPauseOrDispose { }
     }
-
-    // TODO(step 7), part 2: Log the answer of the user.
-    //  In your launcher, before the if, log the event CameraAnswered. Give it the answer: allowed.
-    //  Hint: analytics.log(…)
-    //  Look at: MainActivity.kt, where the app logs ScreenView.
-    //  Done when: you tap Scan the code and answer the question of Android,
-    //  and the Event inspector (in Settings of SoiBite) shows camera_answered with your answer.
-    //  If the camera is already allowed, the app does not ask.
-    //  Then hold the icon of SoiBite, tap App info, Permissions, Camera, Ask every time.
 
     // Opens the scanner of Google. If it has a problem, the card under the button shows it.
     fun openGoogle() {
