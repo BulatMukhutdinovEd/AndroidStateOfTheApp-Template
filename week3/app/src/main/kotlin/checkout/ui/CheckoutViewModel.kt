@@ -109,11 +109,8 @@ class CheckoutViewModel(
                 analytics.log(
                     AppEvent.OrderFailed(reason = "no_connection")
                 )
-                // TODO(step 11): The app caught this error, so Crashlytics does not know about it.
-                //  Set the key market to the name of the market, and record the error.
-                //  Hint: the functions setKey and record of crashReports.
-                //  Done when: you turn on airplane mode, tap Place order, turn airplane mode off
-                //  and start the app again: Crashlytics has a non-fatal report with your key.
+                crashReports.setKey(name = "market", value = market.name)
+                crashReports.record(e)
                 progress.value = Progress(failed = true)
             }
         }
