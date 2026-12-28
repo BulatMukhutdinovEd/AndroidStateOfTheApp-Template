@@ -71,16 +71,10 @@ fun ScanCode(
     ) { allowed ->
         if (allowed) {
             openScanner()
+        } else {
+            cameraState = CameraState.REFUSED
         }
     }
-
-    // TODO(step 2): The user can say no. Then the screen must say why the app needs the camera.
-    //  In your launcher, add the case when the camera is not allowed:
-    //  set cameraState to REFUSED.
-    //  Hint: the values of cameraState are in the enum CameraState, at the top of this file.
-    //  If the camera is already allowed, delete SoiBite from the phone and run the app again.
-    //  Done when: you tap Scan the code and then Don't allow,
-    //  and the card The camera reads the code takes the place of the button.
 
     // TODO(step 3), part 1: After 2 refusals Android does not ask any more.
     //  In your launcher, when the camera is not allowed, look if Android can ask again.
