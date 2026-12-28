@@ -28,14 +28,17 @@ import com.stateoftheapp.soibite.core.ui.NeonText
 import com.stateoftheapp.soibite.core.ui.NextIcon
 import com.stateoftheapp.soibite.core.ui.Panel
 import com.stateoftheapp.soibite.core.ui.PinIcon
+import com.stateoftheapp.soibite.core.ui.SectionTitle
 import com.stateoftheapp.soibite.market.data.Market
 import com.stateoftheapp.soibite.market.data.markets
 
 // The list of the markets: the 1st screen of a new user, and the screen where he changes it.
-// onMarket: a tap on a market. onBack: a tap on Back; null: the screen has no button Back.
+// onMarket: a tap on a market. onScan: open the scanner.
+// onBack: a tap on Back; null: the screen has no button Back.
 @Composable
 fun MarketsScreen(
     onMarket: (Market) -> Unit,
+    onScan: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
 ) {
@@ -78,7 +81,14 @@ fun MarketsScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(20.dp))
+            ScanCode(
+                openScanner = onScan,
+                onMarket = onMarket,
+            )
             Spacer(Modifier.height(28.dp))
+            SectionTitle(text = stringResource(R.string.or_choose_your_market))
+            Spacer(Modifier.height(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (market in markets) {
                     MarketRow(

@@ -4,11 +4,15 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.work.WorkManager
 import com.stateoftheapp.soibite.cart.data.CartRepository
 import com.stateoftheapp.soibite.core.analytics.Analytics
 import com.stateoftheapp.soibite.core.database.SoiBiteDatabase
+import com.stateoftheapp.soibite.core.flags.Flags
 import com.stateoftheapp.soibite.core.network.Kitchen
 import com.stateoftheapp.soibite.menu.data.MenuRepository
+import com.stateoftheapp.soibite.news.data.NewsNotifications
+import com.stateoftheapp.soibite.order.data.OrderNotifications
 import com.stateoftheapp.soibite.order.data.OrderRepository
 import com.stateoftheapp.soibite.settings.data.SettingsRepository
 
@@ -27,6 +31,9 @@ class AppContainer(context: Context) {
         .setDriver(AndroidSQLiteDriver())
         .build()
 
+    // The feature flags of the app: PostHog says which parts are on.
+    val flags = Flags()
+
     // The analytics of the app: what the users do, for PostHog.
     val analytics = Analytics()
 
@@ -42,9 +49,15 @@ class AppContainer(context: Context) {
     // The cart of the user.
     val cartRepository = CartRepository(dao = database.cartDao())
 
+    // The notifications with the news of the market.
+    val newsNotifications = NewsNotifications(context = context)
+
     // The orders of the user.
     val orderRepository = OrderRepository(
         kitchen = kitchen,
         dao = database.orderDao(),
+        dataStore = context.dataStore,
+        workManager = WorkManager.getInstance(context),
+        notifications = OrderNotifications(context = context),
     )
 }

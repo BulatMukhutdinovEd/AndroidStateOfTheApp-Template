@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 // What the Orders screen shows.
 data class OrdersUiState(
@@ -39,9 +40,34 @@ class OrdersViewModel(
 // The ViewModel of the screen of one order.
 // orderId: the id of the order of the screen.
 class OrderViewModel(
-    orderId: Long,
-    orderRepository: OrderRepository,
+    private val orderId: Long,
+    private val orderRepository: OrderRepository,
 ) : ViewModel() {
+
+    // true: the kitchen finished the order.
+    val ready: StateFlow<Boolean> = orderRepository.ready
+        .map { ids -> orderId in ids }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false,
+        )
+
+    // true: the user wants a notification when the order is ready.
+    val waiting: StateFlow<Boolean> = orderRepository.notify
+        .map { ids -> orderId in ids }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false,
+        )
+
+    // A tap on Notify me, when the app may show notifications.
+    fun notifyWhenReady() {
+        viewModelScope.launch {
+            orderRepository.notifyWhenReady(orderId = orderId)
+        }
+    }
 
     // The order of the screen; null: it is not read yet.
     val order: StateFlow<Order?> = orderRepository.order(id = orderId)

@@ -30,9 +30,13 @@ import com.stateoftheapp.soibite.order.data.Order
 
 // The screen of one order as it looks.
 // order: the order of the screen; null: it is not read yet, and the screen shows only its title.
+// ready: the kitchen finished it, so the sign is on. waiting: the user wants a notification.
 @Composable
 fun OrderContent(
     order: Order?,
+    ready: Boolean,
+    waiting: Boolean,
+    onNotify: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -45,12 +49,26 @@ fun OrderContent(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ScreenTitle(text = stringResource(R.string.order_placed))
+            ScreenTitle(
+                text = if (ready) {
+                    stringResource(R.string.food_is_ready)
+                } else {
+                    stringResource(R.string.order_placed)
+                },
+            )
             if (order != null) {
                 Spacer(Modifier.height(16.dp))
-                val words = stringResource(R.string.order_number_preparing, order.order.number)
+                val words = if (ready) {
+                    stringResource(R.string.order_number_ready, order.order.number)
+                } else {
+                    stringResource(R.string.order_number_preparing, order.order.number)
+                }
                 NeonRing(
-                    color = MaterialTheme.colorScheme.outline,
+                    color = if (ready) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
                     size = 228.dp,
                     // for TalkBack: the 3 texts of the ring as one sentence
                     modifier = Modifier.clearAndSetSemantics { contentDescription = words },
@@ -65,11 +83,19 @@ fun OrderContent(
                         )
                         NeonText(
                             text = order.order.number.toString(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (ready) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             style = MaterialTheme.typography.displayLarge.copy(fontSize = 92.sp),
                         )
                         Text(
-                            text = stringResource(R.string.preparing),
+                            text = if (ready) {
+                                stringResource(R.string.ready)
+                            } else {
+                                stringResource(R.string.preparing)
+                            },
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
@@ -80,7 +106,15 @@ fun OrderContent(
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(24.dp))
+                if (!ready) {
+                    Spacer(Modifier.height(20.dp))
+                    NotifyMe(
+                        number = order.order.number,
+                        waiting = waiting,
+                        notifyWhenReady = onNotify,
+                    )
+                }
+                Spacer(Modifier.height(20.dp))
                 LineButton(
                     text = stringResource(R.string.order_more),
                     onClick = onMenu,

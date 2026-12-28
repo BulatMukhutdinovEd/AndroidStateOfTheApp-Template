@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.androidx.room3) apply false
+    alias(libs.plugins.google.services) apply false
 }
 
 // "LN: Step M" (the Run configurations in .run/, a folder for each lecture): if you fall behind, this saves your work
@@ -53,6 +54,16 @@ tasks.register("jumpToStep") {
         val kept = keep.filter { dir.resolve(it).isFile && git("cat-file", "-e", "$tag:$it", check = false).isEmpty() }
             .associateWith { dir.resolve(it).readBytes() }
 
+        // the file of your own project in Firebase (lecture 13): lecture 12 needs the file of the course, for its push
+        // messages, so yours waits in the folder .git, and a jump to lecture 13 puts it back
+        val firebase = dir.resolve("week3/app/google-services.json")
+        val yourFirebase = dir.resolve(git("rev-parse", "--git-path", "your-google-services.json"))
+        if (!firebase.isFile) {
+            yourFirebase.delete()
+        } else if (git("hash-object", firebase.path) != git("rev-parse", "lecture-12:week3/app/google-services.json")) {
+            firebase.copyTo(yourFirebase, overwrite = true)
+        }
+
         val branch = git("rev-parse", "--abbrev-ref", "HEAD").let { if (it == "HEAD") "main" else it }
         var saved = ""
         if (git("status", "--porcelain").isNotEmpty()) {
@@ -73,6 +84,11 @@ tasks.register("jumpToStep") {
         git("restore", "--source=$tag", "--staged", "--worktree", "--", ".")
         git("reset", "--quiet")
         kept.forEach { (path, bytes) -> dir.resolve(path).writeBytes(bytes) }
+        val stays = kept.keys.map { it.substringAfterLast('/') }.toMutableList()
+        if (n >= 13 && yourFirebase.isFile) {
+            yourFirebase.copyTo(firebase, overwrite = true)
+            stays += firebase.name
+        }
 
         // from lecture 7 on, the line for your key of Google Books; a line that is there stays, with your key
         val properties = dir.resolve("local.properties")
@@ -88,8 +104,8 @@ tasks.register("jumpToStep") {
             properties.appendText("${gap}posthogKey=\n")
         }
         println("Done: the code of $tag is in place.")
-        if (kept.isNotEmpty()) {
-            println("Your own files stay: ${kept.keys.joinToString { it.substringAfterLast('/') }}.")
+        if (stays.isNotEmpty()) {
+            println("Your own files stay: ${stays.joinToString()}.")
             println("To take the ones of the course, delete them and jump again.")
         }
         if (saved.isNotEmpty()) println("Your work before the jump is in the branch $saved.")

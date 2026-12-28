@@ -31,6 +31,10 @@ data class OrderKey(val id: Long) : NavKey
 @Serializable
 data object MarketsKey : NavKey
 
+// The scanner of the code on a table.
+@Serializable
+data object ScanKey : NavKey
+
 @Serializable
 data object SettingsKey : NavKey
 
@@ -48,6 +52,7 @@ fun screenName(key: NavKey): String {
         CheckoutKey -> "Checkout"
         is OrderKey -> "Order"
         MarketsKey -> "Markets"
+        ScanKey -> "Scan"
         SettingsKey -> "Settings"
         InspectorKey -> "Event inspector"
         else -> "Unknown"

@@ -28,12 +28,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -60,6 +62,7 @@ import com.stateoftheapp.soibite.core.ui.LineButton
 import com.stateoftheapp.soibite.core.ui.Message
 import com.stateoftheapp.soibite.core.ui.NeonText
 import com.stateoftheapp.soibite.core.ui.OfflineIcon
+import com.stateoftheapp.soibite.core.ui.OrderingPausedNote
 import com.stateoftheapp.soibite.core.ui.PinIcon
 import com.stateoftheapp.soibite.core.ui.SlidersIcon
 import com.stateoftheapp.soibite.core.ui.isNight
@@ -96,6 +99,7 @@ fun MenuScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val orderingPaused by container.flags.orderingPaused.collectAsStateWithLifecycle()
     val added by viewModel.added.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -109,6 +113,7 @@ fun MenuScreen(
     MenuContent(
         market = market,
         state = state,
+        orderingPaused = orderingPaused,
         onDish = onDish,
         onAdd = { viewModel.add(it) },
         onFilter = { viewModel.setFilter(it) },
@@ -136,12 +141,17 @@ fun AddedMessage(
             val result = snackbarHostState.showSnackbar(
                 message = text,
                 actionLabel = undo,
+                duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {
                 onUndo(dish)
             }
             onShown()
         }
+    }
+    // the user left the menu: the message does not wait for him
+    DisposableEffect(Unit) {
+        onDispose { onShown() }
     }
 }
 
@@ -150,6 +160,7 @@ fun AddedMessage(
 fun MenuContent(
     market: Market,
     state: MenuUiState,
+    orderingPaused: Boolean,
     onDish: (String) -> Unit,
     onAdd: (Dish) -> Unit,
     onFilter: (Category?) -> Unit,
@@ -187,6 +198,7 @@ fun MenuContent(
 
                 is MenuUiState.Menu -> DishList(
                     state = state,
+                    orderingPaused = orderingPaused,
                     onDish = onDish,
                     onAdd = onAdd,
                     onFilter = onFilter,
@@ -248,6 +260,7 @@ fun MenuTop(
 @Composable
 fun DishList(
     state: MenuUiState.Menu,
+    orderingPaused: Boolean,
     onDish: (String) -> Unit,
     onAdd: (Dish) -> Unit,
     onFilter: (Category?) -> Unit,
@@ -273,8 +286,16 @@ fun DishList(
             item(key = "big") {
                 BigDish(
                     dish = big,
+                    orderingPaused = orderingPaused,
                     onClick = { onDish(big.id) },
                     onAdd = { onAdd(big) },
+                )
+            }
+        }
+        if (orderingPaused) {
+            item(key = "paused") {
+                OrderingPausedNote(
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
                 )
             }
         }
@@ -288,6 +309,7 @@ fun DishList(
         items(rows, key = { it.id }) { dish ->
             DishRow(
                 dish = dish,
+                orderingPaused = orderingPaused,
                 onClick = { onDish(dish.id) },
                 onAdd = { onAdd(dish) },
                 modifier = Modifier.animateItem(),
@@ -300,6 +322,7 @@ fun DishList(
 @Composable
 fun BigDish(
     dish: Dish,
+    orderingPaused: Boolean,
     onClick: () -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
@@ -352,10 +375,12 @@ fun BigDish(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                 )
-                AddButton(
-                    dish = dish,
-                    onClick = onAdd,
-                )
+                if (!orderingPaused) {
+                    AddButton(
+                        dish = dish,
+                        onClick = onAdd,
+                    )
+                }
             }
         }
     }
@@ -452,6 +477,7 @@ fun categoryName(category: Category): String {
 @Composable
 fun DishRow(
     dish: Dish,
+    orderingPaused: Boolean,
     onClick: () -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
@@ -487,10 +513,12 @@ fun DishRow(
                 color = colors.text,
             )
         }
-        AddButton(
-            dish = dish,
-            onClick = onAdd,
-        )
+        if (!orderingPaused) {
+            AddButton(
+                dish = dish,
+                onClick = onAdd,
+            )
+        }
     }
 }
 

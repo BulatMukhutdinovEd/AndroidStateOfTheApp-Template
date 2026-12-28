@@ -1,7 +1,9 @@
 package com.stateoftheapp.soibite.core.navigation
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -19,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -36,6 +39,7 @@ import com.stateoftheapp.soibite.core.ui.SoiBiteTheme
 import com.stateoftheapp.soibite.dish.ui.DishScreen
 import com.stateoftheapp.soibite.market.data.Market
 import com.stateoftheapp.soibite.market.ui.MarketsScreen
+import com.stateoftheapp.soibite.market.ui.ScanScreen
 import com.stateoftheapp.soibite.menu.ui.MenuScreen
 import com.stateoftheapp.soibite.order.ui.OrderScreen
 import com.stateoftheapp.soibite.order.ui.OrdersScreen
@@ -44,12 +48,40 @@ import com.stateoftheapp.soibite.settings.ui.InspectorScreen
 import com.stateoftheapp.soibite.settings.ui.SettingsScreen
 
 class MainActivity : ComponentActivity() {
+
+    // The order of the notification that the user tapped; null: there is none.
+    private var orderToOpen by mutableStateOf<Long?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SoiBiteApp()
+            SoiBiteApp(
+                orderToOpen = orderToOpen,
+                onOrderOpened = { orderToOpen = null },
+            )
         }
+        // after a configuration change the order is open already
+        if (savedInstanceState == null) {
+            readOrder(intent)
+        }
+    }
+
+    // Android calls this when the app is open and the user taps a notification.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readOrder(intent)
+    }
+
+    private fun readOrder(intent: Intent) {
+        if (intent.hasExtra(ORDER_ID)) {
+            orderToOpen = intent.getLongExtra(ORDER_ID, 0)
+        }
+    }
+
+    companion object {
+        // The name of the id of the order in the intent of a notification.
+        const val ORDER_ID = "order_id"
     }
 }
 
@@ -57,6 +89,8 @@ class MainActivity : ComponentActivity() {
 // Over the 1st menu of a new user, the panel Share usage data? stays until he answers it.
 @Composable
 fun SoiBiteApp(
+    orderToOpen: Long?,
+    onOrderOpened: () -> Unit,
     container: AppContainer = appContainer(),
     viewModel: MainViewModel = viewModel(
         factory = viewModelFactory {
@@ -72,6 +106,11 @@ fun SoiBiteApp(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val market = state.market
+    // each time the user comes back to the app, it asks PostHog for the flags again
+    LifecycleStartEffect(Unit) {
+        container.flags.reload()
+        onStopOrDispose { }
+    }
     SoiBiteTheme(theme = state.theme) {
         if (state.loading) {
             // the settings come in a moment: until then only the background
@@ -87,6 +126,8 @@ fun SoiBiteApp(
                 market = state.market,
                 inCart = state.inCart,
                 asking = asking,
+                orderToOpen = orderToOpen,
+                onOrderOpened = onOrderOpened,
                 onMarket = { viewModel.choose(it) },
             )
             if (asking) {
@@ -108,6 +149,8 @@ fun Screens(
     market: Market?,
     inCart: Int,
     asking: Boolean,
+    orderToOpen: Long?,
+    onOrderOpened: () -> Unit,
     onMarket: (Market) -> Unit,
     analytics: Analytics = appContainer().analytics,
 ) {
@@ -116,8 +159,24 @@ fun Screens(
         tabs = setOf(MenuKey, CartKey, OrdersKey),
     )
     val navigator = remember { Navigator(navigationState) }
+    // true: a new user, who has no market yet, opened the scanner
+    var scanning by rememberSaveable { mutableStateOf(false) }
+
+    // a tap on a notification opens its order
+    LaunchedEffect(orderToOpen) {
+        if (orderToOpen != null && market != null) {
+            navigator.navigate(OrdersKey)
+            if (navigationState.current() != OrderKey(orderToOpen)) {
+                navigator.navigate(OrderKey(orderToOpen))
+            }
+            onOrderOpened()
+        }
+    }
+
     // the key of the screen that the user sees now
-    val key = if (market == null) {
+    val key = if (market == null && scanning) {
+        ScanKey
+    } else if (market == null) {
         MarketsKey
     } else {
         navigationState.current()
@@ -147,9 +206,19 @@ fun Screens(
             }
         },
     ) { innerPadding ->
-        if (market == null) {
+        if (market == null && scanning) {
+            BackHandler { scanning = false }
+            ScanScreen(
+                onMarket = onMarket,
+                onBack = { scanning = false },
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding),
+            )
+        } else if (market == null) {
             MarketsScreen(
                 onMarket = onMarket,
+                onScan = { scanning = true },
                 modifier = Modifier
                     .padding(innerPadding)
                     .consumeWindowInsets(innerPadding),
@@ -209,6 +278,18 @@ fun Screens(
                             MarketsScreen(
                                 onMarket = { chosen ->
                                     onMarket(chosen)
+                                    navigator.goBack()
+                                },
+                                onScan = { navigator.navigate(ScanKey) },
+                                onBack = { navigator.goBack() },
+                            )
+                        }
+                        entry<ScanKey> {
+                            ScanScreen(
+                                onMarket = { chosen ->
+                                    onMarket(chosen)
+                                    // the scanner closes, and the list of the markets under it
+                                    navigator.goBack()
                                     navigator.goBack()
                                 },
                                 onBack = { navigator.goBack() },

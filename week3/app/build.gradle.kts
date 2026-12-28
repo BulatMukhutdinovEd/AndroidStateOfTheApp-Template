@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.ksp)
     // Room keeps a file for each version of the database in the folder schemas
     alias(libs.plugins.androidx.room3)
+    // Firebase reads google-services.json: it says which project of Firebase sends the push messages
+    alias(libs.plugins.google.services)
 }
 
 // Your token of PostHog: the line posthogKey=… in the file local.properties of the project.
@@ -70,6 +72,19 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     // Analytics: the library of PostHog
     implementation(libs.posthog.android)
+    // The scanner: the camera, and ML Kit, which finds a code in its pictures
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.androidx.camera.mlkit.vision)
+    implementation(libs.mlkit.barcode.scanning)
+    // The scanner of Google: a ready screen of Google Play services
+    implementation(libs.play.services.code.scanner)
+    // Work that waits, also when the app is closed: the notification of an order
+    implementation(libs.androidx.work.runtime)
+    // Push messages: Firebase brings them from the server to the phone
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

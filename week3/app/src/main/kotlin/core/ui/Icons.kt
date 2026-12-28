@@ -78,3 +78,21 @@ val OfflineIcon = lineIcon(
     "M4 4l16 16",
     "M5 11a10 10 0 0 1 4-2.4M13 8.2A10 10 0 0 1 19 11M8.5 14.6a5 5 0 0 1 5-1M12 18h.01",
 )
+
+val CameraIcon = lineIcon(
+    "Camera",
+    "M4 7.5h3.5L9 5h6l1.5 2.5H20v11.5H4z",
+    "M8.6 13a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0",
+)
+
+val BellIcon = lineIcon(
+    "Bell",
+    "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z",
+    "M10 20.5a2 2 0 0 0 4 0",
+)
+
+val PauseIcon = lineIcon(
+    "Pause",
+    "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
+    "M10 9v6M14 9v6",
+)

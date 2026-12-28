@@ -41,6 +41,7 @@ import com.stateoftheapp.soibite.core.ui.MainButton
 import com.stateoftheapp.soibite.core.ui.Message
 import com.stateoftheapp.soibite.core.ui.NeonText
 import com.stateoftheapp.soibite.core.ui.OfflineIcon
+import com.stateoftheapp.soibite.core.ui.OrderingPausedNote
 import com.stateoftheapp.soibite.core.ui.Stepper
 import com.stateoftheapp.soibite.core.ui.isNight
 import com.stateoftheapp.soibite.core.ui.price
@@ -69,6 +70,7 @@ fun DishScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val orderingPaused by container.flags.orderingPaused.collectAsStateWithLifecycle()
 
     // the dishes are in the cart: the screen closes
     LaunchedEffect(state.added) {
@@ -79,6 +81,7 @@ fun DishScreen(
 
     DishContent(
         state = state,
+        orderingPaused = orderingPaused,
         onBack = onBack,
         onMore = { viewModel.more() },
         onFewer = { viewModel.fewer() },
@@ -92,6 +95,7 @@ fun DishScreen(
 @Composable
 fun DishContent(
     state: DishUiState,
+    orderingPaused: Boolean,
     onBack: () -> Unit,
     onMore: () -> Unit,
     onFewer: () -> Unit,
@@ -103,7 +107,13 @@ fun DishContent(
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            if (dish != null) {
+            if (orderingPaused) {
+                OrderingPausedNote(
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(20.dp),
+                )
+            } else if (dish != null) {
                 AddBar(
                     dish = dish,
                     quantity = state.quantity,

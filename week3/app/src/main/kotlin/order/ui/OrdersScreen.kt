@@ -211,8 +211,13 @@ fun OrderScreen(
     ),
 ) {
     val order by viewModel.order.collectAsStateWithLifecycle()
+    val ready by viewModel.ready.collectAsStateWithLifecycle()
+    val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     OrderContent(
         order = order,
+        ready = ready,
+        waiting = waiting,
+        onNotify = { viewModel.notifyWhenReady() },
         onMenu = onMenu,
         modifier = modifier,
     )

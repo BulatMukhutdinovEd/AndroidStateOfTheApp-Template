@@ -46,6 +46,7 @@ import com.stateoftheapp.soibite.cart.data.CartLine
 import com.stateoftheapp.soibite.cart.ui.TotalPanel
 import com.stateoftheapp.soibite.core.ui.ErrorIcon
 import com.stateoftheapp.soibite.core.ui.MainButton
+import com.stateoftheapp.soibite.core.ui.OrderingPausedNote
 import com.stateoftheapp.soibite.core.ui.Panel
 import com.stateoftheapp.soibite.core.ui.PinIcon
 import com.stateoftheapp.soibite.core.ui.SectionTitle
@@ -77,6 +78,7 @@ fun CheckoutScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val orderingPaused by container.flags.orderingPaused.collectAsStateWithLifecycle()
 
     // the order is placed: the screen of the order opens
     val placedId = state.placedId
@@ -89,6 +91,7 @@ fun CheckoutScreen(
     CheckoutContent(
         market = market,
         state = state,
+        orderingPaused = orderingPaused,
         onBack = onBack,
         onNote = { viewModel.setNote(it) },
         onPlace = { viewModel.place() },
@@ -101,6 +104,7 @@ fun CheckoutScreen(
 fun CheckoutContent(
     market: Market,
     state: CheckoutUiState,
+    orderingPaused: Boolean,
     onBack: () -> Unit,
     onNote: (String) -> Unit,
     onPlace: () -> Unit,
@@ -118,6 +122,8 @@ fun CheckoutContent(
             ) {
                 if (state.placing) {
                     PlacingButton()
+                } else if (orderingPaused) {
+                    OrderingPausedNote()
                 } else {
                     MainButton(
                         text = if (state.failed) {

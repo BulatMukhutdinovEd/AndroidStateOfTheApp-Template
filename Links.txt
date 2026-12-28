@@ -1,4 +1,7 @@
-Links of lecture 11
+Links of lecture 12
 
-PostHog, sign up (choose the US region):
-https://us.posthog.com/signup
+PostHog, the feature flags of your project:
+https://us.posthog.com/feature_flags
+
+PostHog, the experiments of your project:
+https://us.posthog.com/experiments

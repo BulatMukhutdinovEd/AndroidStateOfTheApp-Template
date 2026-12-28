@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +47,7 @@ fun MainButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
 ) {
     Button(
         onClick = onClick,
@@ -58,6 +60,13 @@ fun MainButton(
             ),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
     ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(12.dp))
+        }
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
@@ -181,6 +190,59 @@ fun Panel(
     ) {
         content()
     }
+}
+
+// A card with a few words for the user: an icon, what happens, and what he can do.
+// content: a button under the words.
+@Composable
+fun Note(
+    icon: ImageVector,
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    content: @Composable () -> Unit = {},
+) {
+    Panel(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = color,
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            content()
+        }
+    }
+}
+
+// The market takes no orders now. The user can still look at the dishes.
+@Composable
+fun OrderingPausedNote(modifier: Modifier = Modifier) {
+    Note(
+        icon = PauseIcon,
+        title = stringResource(R.string.ordering_paused),
+        text = stringResource(R.string.ordering_paused_text),
+        modifier = modifier,
+    )
 }
 
 // A screen with nothing to show: a sign with an icon, what happened, what to do, and 1 button.

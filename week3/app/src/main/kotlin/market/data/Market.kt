@@ -27,3 +27,9 @@ val markets = listOf(
         pickUp = "The counter by the pier",
     ),
 )
+
+// The market of a code on a table; null: this is not a code of SoiBite.
+// in: "soibite:lantern-market"  out: Lantern Market
+fun marketOfCode(code: String): Market? {
+    return markets.find { code == "soibite:${it.id}-market" }
+}

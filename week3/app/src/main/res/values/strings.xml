@@ -15,7 +15,21 @@
     </plurals>
 
     <string name="markets_title">Where are you eating?</string>
-    <string name="markets_text">Choose your market. The app opens its menu.</string>
+    <string name="markets_text">Every table has a code. It opens the menu of your market.</string>
+    <string name="scan_the_code">Scan the code</string>
+    <string name="or_choose_your_market">Or choose your market</string>
+    <string name="why_camera">The camera reads the code</string>
+    <string name="why_camera_text">We do not take or keep pictures. You can also choose your market below.</string>
+    <string name="continue_button">Continue</string>
+    <string name="camera_off">The camera is off for SoiBite</string>
+    <string name="camera_off_text">Turn it on in Settings, or choose your market below.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="point_the_camera">Point the camera at the code\non your table</string>
+    <string name="choose_from_the_list">Choose from the list</string>
+    <string name="wrong_code">This is not a SoiBite code</string>
+    <string name="wrong_code_text">Look for the code with our name on your table.</string>
+    <string name="scanner_not_open">The scanner did not open</string>
+    <string name="scanner_not_open_text">Try again in a minute, or choose your market below.</string>
     <plurals name="stalls">
         <item quantity="one">%1$d stall</item>
         <item quantity="other">%1$d stalls</item>
@@ -32,6 +46,8 @@
     <string name="add">Add</string>
     <string name="add_to_the_cart">Add %1$s to the cart</string>
     <string name="in_your_cart">%1$s is in your cart</string>
+    <string name="ordering_paused">Ordering is paused</string>
+    <string name="ordering_paused_text">You can still look at the menu.</string>
     <string name="menu_loading">The menu is loading</string>
     <string name="menu_failed">The menu did not load</string>
     <string name="menu_failed_text">Check the internet connection and try again.</string>
@@ -65,6 +81,21 @@
     <string name="preparing">Preparing</string>
     <string name="order_number_preparing">Order %1$d, preparing</string>
     <string name="pay_at_the_counter">Pay %1$s at the counter\nwhen you pick up your food.</string>
+    <string name="food_is_ready">Your food is ready</string>
+    <string name="ready">Ready</string>
+    <string name="order_number_ready">Order %1$d, ready</string>
+    <string name="know_when_ready">Know when it is ready</string>
+    <string name="know_when_ready_text">We send 1 notification for this order.</string>
+    <string name="notify_me">Notify me</string>
+    <string name="we_will_notify_you">We will notify you</string>
+    <string name="we_will_notify_you_text">1 notification, when order %1$d is ready.</string>
+    <string name="notifications_off">Notifications are off</string>
+    <string name="notifications_off_text">Look at Orders to see when your food is ready.</string>
+    <string name="turn_on_in_settings">Turn on in Settings</string>
+    <string name="your_orders_channel">Your orders</string>
+    <string name="market_news_channel">Market news</string>
+    <string name="order_is_ready">Order %1$d is ready</string>
+    <string name="order_is_ready_text">Pay ฿%1$d at the counter and take your food.</string>
     <string name="order_more">Order more</string>
 
     <string name="orders_title">Your orders</string>

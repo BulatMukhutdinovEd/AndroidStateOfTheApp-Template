@@ -70,4 +70,10 @@ sealed interface AppEvent {
             "reason" to reason,
         )
     }
+    // TODO(step 7), part 1: Add the event camera_answered:
+    //  the user answered the question of Android about the camera.
+    //  Add the class CameraAnswered here, like the classes above.
+    //  Its parameter is allowed, a Boolean: true when the user allowed the camera.
+    //  Its only property is "allowed", with the value of this parameter.
+    //  Then open the file ScanCode.kt and do TODO(step 7), part 2 there.
 }
