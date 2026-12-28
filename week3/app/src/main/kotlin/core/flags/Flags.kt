@@ -34,11 +34,10 @@ class Flags {
 
     // Reads the flags that the phone has now.
     fun read() {
-        // TODO(step 6): Read the flag ordering_paused of PostHog into _orderingPaused.
-        //  When PostHog has no answer, the market takes orders: the default is false.
-        //  Hint: PostHog.isFeatureEnabled(key = "…", defaultValue = …)
-        //  Done when: you turn the flag on in PostHog, leave the app and come back,
-        //  and the menu says Ordering is paused. Then turn the flag off again.
+        _orderingPaused.value = PostHog.isFeatureEnabled(
+            key = "ordering_paused",
+            defaultValue = false,
+        )
     }
 
     // The variant of the A/B test that this user has.
