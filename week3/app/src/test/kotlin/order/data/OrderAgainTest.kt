@@ -28,13 +28,20 @@ class OrderAgainTest {
         )
     }
 
-    // TODO(step 9): Write a test that repeats the crash.
-    //  The order has 2 lines: 1 satay, and 1 coconut, which is not on the menu.
-    //  Call orderAgain, and check that only the satay comes back.
-    //  Name the test aDishThatLeftTheMenuIsLeftOut.
-    //  Look at: the test theDishesOfTheOrderComeBack above.
-    //  Done when: your test is red with the same exception as in Crashlytics:
-    //  NullPointerException.
+    @Test
+    fun aDishThatLeftTheMenuIsLeftOut() {
+        val lines = listOf(
+            orderLine(dishId = "satay", quantity = 1),
+            orderLine(dishId = "coconut", quantity = 1),
+        )
+
+        val dishes = orderAgain(lines = lines, menu = menu)
+
+        assertEquals(
+            expected = listOf(DishAgain(dish = satay, quantity = 1)),
+            actual = dishes,
+        )
+    }
 
     // A line of an old order: only the id of the dish and the quantity matter here.
     private fun orderLine(dishId: String, quantity: Int): OrderLine {
