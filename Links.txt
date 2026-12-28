@@ -1,7 +1,4 @@
-Links of lecture 12
+Links of lecture 13
 
-PostHog, the feature flags of your project:
-https://us.posthog.com/feature_flags
-
-PostHog, the experiments of your project:
-https://us.posthog.com/experiments
+Firebase, your projects:
+https://console.firebase.google.com/

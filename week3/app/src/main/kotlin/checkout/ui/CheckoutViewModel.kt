@@ -7,6 +7,7 @@ import com.stateoftheapp.soibite.cart.data.CartRepository
 import com.stateoftheapp.soibite.cart.data.total
 import com.stateoftheapp.soibite.core.analytics.Analytics
 import com.stateoftheapp.soibite.core.analytics.AppEvent
+import com.stateoftheapp.soibite.core.crash.CrashReports
 import com.stateoftheapp.soibite.market.data.Market
 import com.stateoftheapp.soibite.order.data.OrderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +50,7 @@ class CheckoutViewModel(
     private val cartRepository: CartRepository,
     private val orderRepository: OrderRepository,
     private val analytics: Analytics,
+    private val crashReports: CrashReports,
 ) : ViewModel() {
 
     private val note = MutableStateFlow("")
@@ -107,6 +109,11 @@ class CheckoutViewModel(
                 analytics.log(
                     AppEvent.OrderFailed(reason = "no_connection")
                 )
+                // TODO(step 11): The app caught this error, so Crashlytics does not know about it.
+                //  Set the key market to the name of the market, and record the error.
+                //  Hint: the functions setKey and record of crashReports.
+                //  Done when: you turn on airplane mode, tap Place order, turn airplane mode off
+                //  and start the app again: Crashlytics has a non-fatal report with your key.
                 progress.value = Progress(failed = true)
             }
         }

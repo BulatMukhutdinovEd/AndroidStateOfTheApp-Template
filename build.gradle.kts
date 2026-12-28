@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.androidx.room3) apply false
     alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics) apply false
 }
 
 // "LN: Step M" (the Run configurations in .run/, a folder for each lecture): if you fall behind, this saves your work

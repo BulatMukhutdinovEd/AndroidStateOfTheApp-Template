@@ -83,6 +83,44 @@ class OrderRepository(
         return order.copy(id = id)
     }
 
+    // An order of last week, for the lecture: a dish of it, the coconut ice cream, is not on the menu now.
+    // The app adds it 1 time, as if the user had placed it then.
+    suspend fun addOldOrder() {
+        if (orders.first().any { it.order.number == OLD_ORDER }) {
+            return
+        }
+        val id = dao.add(
+            CustomerOrder(
+                number = OLD_ORDER,
+                marketName = "Lantern Market",
+                total = 140,
+                note = "",
+                placedAt = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(8),
+            )
+        )
+        dao.add(
+            listOf(
+                OrderLine(
+                    orderId = id,
+                    dishId = "satay",
+                    name = "Chicken satay, 5 sticks",
+                    price = 75,
+                    quantity = 1,
+                ),
+                OrderLine(
+                    orderId = id,
+                    dishId = "coconut",
+                    name = "Coconut ice cream",
+                    price = 65,
+                    quantity = 1,
+                ),
+            )
+        )
+        dataStore.edit { preferences ->
+            preferences[readyKey] = preferences[readyKey].orEmpty() + id.toString()
+        }
+    }
+
     // The user wants 1 notification when this order is ready.
     // The kitchen of our lecture hurries then: it needs 5 to 10 seconds.
     suspend fun notifyWhenReady(orderId: Long) {
@@ -120,5 +158,10 @@ class OrderRepository(
         return saved.orEmpty()
             .map { it.toLong() }
             .toSet()
+    }
+
+    private companion object {
+        // The number of the order of last week.
+        const val OLD_ORDER = 8
     }
 }

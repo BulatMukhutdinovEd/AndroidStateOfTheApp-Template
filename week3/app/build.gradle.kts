@@ -9,8 +9,10 @@ plugins {
     alias(libs.plugins.ksp)
     // Room keeps a file for each version of the database in the folder schemas
     alias(libs.plugins.androidx.room3)
-    // Firebase reads google-services.json: it says which project of Firebase sends the push messages
+    // Firebase reads google-services.json: it says which project of Firebase is ours
     alias(libs.plugins.google.services)
+    // Crashlytics: a report about each crash of the app comes to Firebase
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 // Your token of PostHog: the line posthogKey=… in the file local.properties of the project.
@@ -38,6 +40,14 @@ android {
         // The token and the address in our code: BuildConfig.POSTHOG_KEY, BuildConfig.POSTHOG_HOST
         buildConfigField("String", "POSTHOG_KEY", "\"$posthogKey\"")
         buildConfigField("String", "POSTHOG_HOST", "\"$posthogHost\"")
+        // This class runs the tests that need a phone: the folder androidTest
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // The dishes and the fakes of the folder sharedTest: both kinds of tests see them
+    sourceSets {
+        getByName("test").kotlin.directories.add("src/sharedTest/kotlin")
+        getByName("androidTest").kotlin.directories.add("src/sharedTest/kotlin")
     }
 
     buildFeatures {
@@ -85,6 +95,21 @@ dependencies {
     // Push messages: Firebase brings them from the server to the phone
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    // Reports about crashes
+    implementation(libs.firebase.crashlytics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // The local tests, in the folder test: they run on the computer
+    testImplementation(libs.kotlin.test.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+
+    // The tests of the screens, in the folder androidTest: they run on the phone
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.kotlin.test.junit)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

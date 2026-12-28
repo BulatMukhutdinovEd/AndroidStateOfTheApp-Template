@@ -37,6 +37,7 @@ fun OrderContent(
     ready: Boolean,
     waiting: Boolean,
     onNotify: () -> Unit,
+    onAgain: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -112,6 +113,14 @@ fun OrderContent(
                         number = order.order.number,
                         waiting = waiting,
                         notifyWhenReady = onNotify,
+                    )
+                }
+                if (ready) {
+                    Spacer(Modifier.height(20.dp))
+                    LineButton(
+                        text = stringResource(R.string.order_again),
+                        onClick = onAgain,
+                        color = MaterialTheme.colorScheme.secondary,
                     )
                 }
                 Spacer(Modifier.height(20.dp))

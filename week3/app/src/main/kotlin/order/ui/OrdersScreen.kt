@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -205,6 +207,9 @@ fun OrderScreen(
                 OrderViewModel(
                     orderId = id,
                     orderRepository = container.orderRepository,
+                    menuRepository = container.menuRepository,
+                    cartRepository = container.cartRepository,
+                    crashReports = container.crashReports,
                 )
             }
         },
@@ -213,12 +218,72 @@ fun OrderScreen(
     val order by viewModel.order.collectAsStateWithLifecycle()
     val ready by viewModel.ready.collectAsStateWithLifecycle()
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
+    val again by viewModel.again.collectAsStateWithLifecycle()
+
+    val message = again
+    if (message != null) {
+        AgainDialog(
+            message = message,
+            onClose = { viewModel.againClosed() },
+        )
+    }
+
     OrderContent(
         order = order,
         ready = ready,
         waiting = waiting,
         onNotify = { viewModel.notifyWhenReady() },
+        onAgain = { viewModel.orderAgain() },
         onMenu = onMenu,
         modifier = modifier,
+    )
+}
+
+// What the user sees after a tap on Order again: which dish is not in the cart, and why.
+@Composable
+fun AgainDialog(
+    message: AgainMessage,
+    onClose: () -> Unit,
+) {
+    when (message) {
+        AgainMessage.NoConnection -> OkDialog(
+            title = stringResource(R.string.menu_failed),
+            text = stringResource(R.string.menu_failed_text),
+            onClose = onClose,
+        )
+
+        is AgainMessage.Added -> if (message.gone.isEmpty()) {
+            OkDialog(
+                title = stringResource(R.string.again_added),
+                text = stringResource(R.string.again_added_text),
+                onClose = onClose,
+            )
+        } else {
+            val names = message.gone.joinToString { name -> "\"$name\"" }
+            OkDialog(
+                title = pluralStringResource(R.plurals.again_gone, message.gone.size, names),
+                text = stringResource(R.string.again_gone_text),
+                onClose = onClose,
+            )
+        }
+    }
+}
+
+// A message that the user must read: it stays on the screen until he taps OK.
+@Composable
+fun OkDialog(
+    title: String,
+    text: String,
+    onClose: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = {
+            TextButton(onClick = onClose) {
+                Text(stringResource(R.string.ok))
+            }
+        },
     )
 }

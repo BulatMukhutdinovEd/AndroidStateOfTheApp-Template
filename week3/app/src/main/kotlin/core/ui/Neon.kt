@@ -132,7 +132,7 @@ fun DishPlate(
         modifier = modifier,
     ) {
         Image(
-            painter = painterResource(dishPicture(dishId)),
+            painter = painterResource(dishPicture(dishId) ?: R.drawable.dish_padthai),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()
@@ -143,10 +143,24 @@ fun DishPlate(
 }
 
 // The plate of a dish with no ring: for the small lists.
+// A dish that left the menu has no picture: an empty ring is in its place.
 @Composable
 fun SmallPlate(dishId: String, modifier: Modifier = Modifier) {
+    val picture = dishPicture(dishId)
+    if (picture == null) {
+        Box(
+            modifier
+                .size(44.dp)
+                .border(
+                    width = 2.dp,
+                    color = MaterialTheme.colorScheme.outline,
+                    shape = CircleShape,
+                )
+        )
+        return
+    }
     Image(
-        painter = painterResource(dishPicture(dishId)),
+        painter = painterResource(picture),
         contentDescription = null,
         modifier = modifier
             .size(44.dp)
@@ -154,8 +168,8 @@ fun SmallPlate(dishId: String, modifier: Modifier = Modifier) {
     )
 }
 
-// The picture of the dish with this id. The pictures are inside the app, in res/drawable-nodpi.
-fun dishPicture(dishId: String): Int {
+// The picture of the dish with this id; null: the app has no picture of it. The pictures are inside the app, in res/drawable-nodpi.
+fun dishPicture(dishId: String): Int? {
     return when (dishId) {
         "padthai" -> R.drawable.dish_padthai
         "krapao" -> R.drawable.dish_krapao
@@ -164,7 +178,7 @@ fun dishPicture(dishId: String): Int {
         "prawn" -> R.drawable.dish_prawn
         "mango" -> R.drawable.dish_mango
         "milktea" -> R.drawable.dish_milktea
-        else -> R.drawable.dish_padthai
+        else -> null
     }
 }
 

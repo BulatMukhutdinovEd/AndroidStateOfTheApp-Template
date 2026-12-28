@@ -7,6 +7,9 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.work.WorkManager
 import com.stateoftheapp.soibite.cart.data.CartRepository
 import com.stateoftheapp.soibite.core.analytics.Analytics
+import com.stateoftheapp.soibite.core.analytics.PostHogAnalytics
+import com.stateoftheapp.soibite.core.crash.CrashReports
+import com.stateoftheapp.soibite.core.crash.FirebaseCrashReports
 import com.stateoftheapp.soibite.core.database.SoiBiteDatabase
 import com.stateoftheapp.soibite.core.flags.Flags
 import com.stateoftheapp.soibite.core.network.Kitchen
@@ -35,7 +38,10 @@ class AppContainer(context: Context) {
     val flags = Flags()
 
     // The analytics of the app: what the users do, for PostHog.
-    val analytics = Analytics()
+    val analytics: Analytics = PostHogAnalytics()
+
+    // The reports about the crashes of the app, for Crashlytics.
+    val crashReports: CrashReports = FirebaseCrashReports()
 
     // The server of the markets.
     private val kitchen = Kitchen(context = context)

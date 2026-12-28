@@ -2,6 +2,7 @@
     <string name="app_name">SoiBite</string>
     <string name="back">Back</string>
     <string name="try_again">Try again</string>
+    <string name="ok">OK</string>
     <string name="undo">Undo</string>
     <string name="price">฿%1$d</string>
     <string name="open_the_menu">Open the menu</string>
@@ -97,6 +98,14 @@
     <string name="order_is_ready">Order %1$d is ready</string>
     <string name="order_is_ready_text">Pay ฿%1$d at the counter and take your food.</string>
     <string name="order_more">Order more</string>
+    <string name="order_again">Order again</string>
+    <string name="again_added">Everything from this order is in your cart</string>
+    <string name="again_added_text">Open the cart to place the order.</string>
+    <plurals name="again_gone">
+        <item quantity="one">The dish %1$s cannot be added to the cart</item>
+        <item quantity="other">The dishes %1$s cannot be added to the cart</item>
+    </plurals>
+    <string name="again_gone_text">Reason: not on the menu</string>
 
     <string name="orders_title">Your orders</string>
     <string name="today_at">Today, %1$s</string>

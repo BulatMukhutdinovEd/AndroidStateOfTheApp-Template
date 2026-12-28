@@ -58,6 +58,10 @@ fun List<CartLine>.total(): Int {
 // in: 310 (baht)  out: 2028 (satang, so 20.28 baht)
 fun vatInside(totalBaht: Int): Long {
     val satang = totalBaht * 100L
-    // the price is 107 parts, and 7 of them are the VAT; + 53 rounds to the nearest satang
-    return (satang * 7 + 53) / 107
+    // the price is 107 parts, and 7 of them are the VAT
+    // TODO(step 2): Round the result to the nearest satang: 457.94 satang is 458.
+    //  Now the division of 2 whole numbers drops the part after the dot, so 457.94 is 457.
+    //  Hint: first satang * 7, then add 53, the half of 107, and only then divide by 107.
+    //  Done when: both tests of VatTest are green.
+    return satang * 7 / 107
 }
