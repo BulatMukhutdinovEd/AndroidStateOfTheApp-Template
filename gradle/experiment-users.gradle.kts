@@ -1,4 +1,4 @@
-// "L12: Sample users" (a Run configuration in .run/, the folder Lecture 12).
+// "L12: Experiment users" (a Run configuration in .run/, the folder Lecture 12).
 // It sends the events of 8,000 made-up users of SoiBite to your project of PostHog,
 // so the A/B test of lecture 12 has something to count: 4,000 users with our own scanner (control)
 // and 4,000 users with the scanner of Google (test). Each of them tapped Scan the code.
@@ -27,7 +27,7 @@ class TestVariant(
     val orders: List<Int>,
 )
 
-tasks.register("sampleUsersOfTest") {
+tasks.register("experimentUsers") {
     group = "course"
     description = "Sends the events of 8,000 made-up users of the A/B test to your project of PostHog."
     val propertiesFile = rootDir.resolve("local.properties")

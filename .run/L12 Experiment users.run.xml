@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="L12: Sample users" type="GradleRunConfiguration" factoryName="Gradle" folderName="Lecture 12">
+  <configuration default="false" name="L12: Experiment users" type="GradleRunConfiguration" factoryName="Gradle" folderName="Lecture 12">
     <ExternalSystemSettings>
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />
@@ -10,7 +10,7 @@
       </option>
       <option name="taskNames">
         <list>
-          <option value="sampleUsersOfTest" />
+          <option value="experimentUsers" />
         </list>
       </option>
       <option name="vmOptions" />

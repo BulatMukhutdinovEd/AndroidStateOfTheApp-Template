@@ -97,7 +97,7 @@ tasks.register("jumpToStep") {
     }
 }
 
-// "L11: Sample users" and "L12: Sample users": the events of made-up users for the funnel of lecture 11
+// "L11: Sample users" and "L12: Experiment users": the events of made-up users for the funnel of lecture 11
 // and for the A/B test of lecture 12.
 apply(from = "gradle/sample-users.gradle.kts")
 apply(from = "gradle/experiment-users.gradle.kts")
