@@ -43,12 +43,10 @@ class Flags {
     // The variant of the A/B test that this user has.
     // The app calls it at a tap on Scan the code: at this moment the user comes into the test.
     fun scannerType(): ScannerType {
-        // TODO(step 9): Let PostHog choose the scanner: read the flag "scanner".
-        //  PostHog returns the name of the variant of this user: the text "control" or "test".
-        //  When it is "test", return GOOGLE. In all other cases return OUR.
-        //  Hint: PostHog.getFeatureFlag(key = "…")
-        //  Done when: you tap Scan the code, and our own scanner opens again,
-        //  because PostHog has no flag "scanner" yet.
-        return ScannerType.GOOGLE
+        return if (PostHog.getFeatureFlag(key = "scanner") == "test") {
+            ScannerType.GOOGLE
+        } else {
+            ScannerType.OUR
+        }
     }
 }
