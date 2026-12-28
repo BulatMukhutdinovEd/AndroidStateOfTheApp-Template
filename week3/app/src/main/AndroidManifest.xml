@@ -26,16 +26,14 @@
             </intent-filter>
         </activity>
 
-        <!-- TODO(step 5), part 1: Tell Android about our service: remove the comment marks around it.
-             Android starts it when a push message comes, also when the app is closed.
-             Then open the file PushService.kt and do TODO(step 5), part 2 there. -->
-        <!-- <service
+        <!-- Android starts this service when a push message comes, also when the app is closed -->
+        <service
             android:name=".news.data.PushService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service> -->
+        </service>
 
         <!-- Google Play downloads the scanner of Google together with SoiBite, before its 1st use -->
         <meta-data
