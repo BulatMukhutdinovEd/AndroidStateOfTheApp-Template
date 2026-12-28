@@ -1,7 +1,7 @@
 // "L12: Sample users" (a Run configuration in .run/, the folder Lecture 12).
 // It sends the events of 8,000 made-up users of SoiBite to your project of PostHog,
-// so the A/B test of lecture 12 has something to count: 4,000 users with the button Add (control)
-// and 4,000 users with the stepper (test).
+// so the A/B test of lecture 12 has something to count: 4,000 users with our own scanner (control)
+// and 4,000 users with the scanner of Google (test). Each of them tapped Scan the code.
 // First launch the experiment in PostHog, then run this: PostHog counts only what came after the launch.
 // It reads your token from the file local.properties: the line posthogKey=…
 // You do not need to read this file: it only makes the data.
@@ -17,11 +17,12 @@ import java.util.Properties
 class TestDish(val id: String, val price: Int)
 
 // A variant of the test and how its made-up users behave.
-// users: how many open the menu. add: how many of them add a dish.
+// users: how many tap Scan the code. menu: how many of them come to the menu. add: how many add a dish.
 // orders: how many place an order with 1 dish, with 2 dishes and with 3 dishes.
 class TestVariant(
     val name: String,
     val users: Int,
+    val menu: Int,
     val add: Int,
     val orders: List<Int>,
 )
@@ -50,8 +51,8 @@ tasks.register("sampleUsersOfTest") {
             TestDish("milktea", 45),
         )
         val variants = listOf(
-            TestVariant(name = "control", users = 4000, add = 1300, orders = listOf(660, 330, 110)),
-            TestVariant(name = "test", users = 4000, add = 1300, orders = listOf(524, 371, 197)),
+            TestVariant(name = "control", users = 4000, menu = 3100, add = 2050, orders = listOf(1000, 508, 172)),
+            TestVariant(name = "test", users = 4000, menu = 3500, add = 2250, orders = listOf(1110, 552, 178)),
         )
 
         // PostHog counts only the events after the launch of the experiment, so all of them happen now
@@ -72,12 +73,15 @@ tasks.register("sampleUsersOfTest") {
             val sizes = variant.orders.flatMapIndexed { index, count -> List(count) { index + 1 } }
             for (i in 0 until variant.users) {
                 userNumber++
-                val user = "sample-test-user-$userNumber"
-                // the app reads the flag: from now on this user is in the test
+                val user = "sample-scan-user-$userNumber"
+                // he taps Scan the code, and the app reads the flag: from now on this user is in the test
                 events += event(
                     "${'$'}feature_flag_called", user, 0,
-                    """"${'$'}feature_flag":"menu_action_style","${'$'}feature_flag_response":"${variant.name}"""",
+                    """"${'$'}feature_flag":"scanner","${'$'}feature_flag_response":"${variant.name}"""",
                 )
+                if (i >= variant.menu) {
+                    continue
+                }
                 events += event("screen_view", user, 1, """"screen_name":"Menu"""")
                 if (i >= variant.add) {
                     continue
@@ -101,7 +105,7 @@ tasks.register("sampleUsersOfTest") {
                 events += event("screen_view", user, 4, """"screen_name":"Checkout"""")
                 events += event(
                     "purchase", user, 5,
-                    """"order_id":$orderNumber,"value":$total,"currency":"THB","dish_count":$size""",
+                    """"order_id":$orderNumber,"value":$total,"currency":"THB"""",
                 )
                 events += event("screen_view", user, 5, """"screen_name":"Order"""")
             }
